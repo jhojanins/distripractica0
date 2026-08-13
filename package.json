@@ -1,0 +1,20 @@
+{
+  "name": "turnofit",
+  "private": true,
+  "version": "0.1.0",
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "dev:usuarios": "npm run dev --workspace=apps/usuarios",
+    "dev:pantallas": "npm run dev --workspace=apps/pantallas",
+    "dev:admin": "npm run dev --workspace=apps/admin",
+    "dev:landing": "npm run dev --workspace=apps/landing",
+    "build:usuarios": "npm run build --workspace=apps/usuarios",
+    "build:pantallas": "npm run build --workspace=apps/pantallas",
+    "build:admin": "npm run build --workspace=apps/admin",
+    "build:landing": "npm run build --workspace=apps/landing",
+    "lint": "npm run lint --workspaces --if-present"
+  }
+}

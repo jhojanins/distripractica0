@@ -1,0 +1,48 @@
+# dependencies
+node_modules/
+/.pnp
+.pnp.*
+
+# next.js (cualquier app dentro de apps/*)
+.next/
+out/
+
+# producción
+build/
+dist/
+
+# env files: solo se ignoran los que pueden tener secretos reales
+.env
+.env.local
+.env.*.local
+!.env.example
+!**/.env.example
+
+# supabase CLI (estado local de `supabase start`)
+supabase/.branches
+supabase/.temp
+
+# testing / coverage
+coverage/
+
+# misc
+.DS_Store
+*.pem
+
+# logs
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+.pnpm-debug.log*
+
+# vercel
+.vercel
+
+# typescript
+*.tsbuildinfo
+next-env.d.ts
+
+# editores
+.vscode/*
+!.vscode/extensions.json
+.idea/
