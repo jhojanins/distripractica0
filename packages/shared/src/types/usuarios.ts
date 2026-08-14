@@ -8,8 +8,13 @@ export interface Usuario {
   created_at: string;
 }
 
-export type UsuarioInsert = Omit<Usuario, "created_at"> & {
+// id: sin default en la BD (FK 1:1 a auth.users.id) -> permanece obligatorio.
+// rol: `default 'usuario'` en la BD -> opcional.
+// created_at: `default now()` en la BD -> opcional.
+export type UsuarioInsert = Omit<Usuario, "rol" | "created_at"> & {
+  rol?: RolUsuario;
   created_at?: string;
 };
 
-export type UsuarioUpdate = Partial<Omit<Usuario, "id">>;
+// id y created_at son inmutables una vez creada la fila.
+export type UsuarioUpdate = Partial<Omit<Usuario, "id" | "created_at">>;

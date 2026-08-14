@@ -38,8 +38,25 @@ export interface Database {
       };
     };
     Views: {
+      // Vista de solo lectura: no se puede hacer insert/update sobre ella.
       vista_pantallas: {
         Row: VistaPantallas;
+        Insert: never;
+        Update: never;
+      };
+    };
+    Functions: {
+      // public.is_admin() -> boolean, usado por las policies de RLS.
+      is_admin: {
+        Args: Record<string, never>;
+        Returns: boolean;
+      };
+      // public.liberar_reservas_vencidas() -> cantidad de filas liberadas.
+      // Normalmente la dispara pg_cron; se expone para poder invocarla
+      // manualmente (p. ej. desde el panel admin) via supabase.rpc(...).
+      liberar_reservas_vencidas: {
+        Args: Record<string, never>;
+        Returns: number;
       };
     };
   };
