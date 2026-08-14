@@ -10,10 +10,19 @@ export interface Maquina {
   created_at: string;
 }
 
-export type MaquinaInsert = Omit<Maquina, "id" | "created_at" | "estado"> & {
+// id: `default gen_random_uuid()` -> opcional.
+// tiempo_max_uso_minutos: `default 10` -> opcional.
+// estado: `default 'libre'` -> opcional.
+// created_at: `default now()` -> opcional.
+export type MaquinaInsert = Omit<
+  Maquina,
+  "id" | "tiempo_max_uso_minutos" | "estado" | "created_at"
+> & {
   id?: string;
-  created_at?: string;
+  tiempo_max_uso_minutos?: number;
   estado?: EstadoMaquina;
+  created_at?: string;
 };
 
-export type MaquinaUpdate = Partial<Omit<Maquina, "id">>;
+// id y created_at son inmutables una vez creada la fila.
+export type MaquinaUpdate = Partial<Omit<Maquina, "id" | "created_at">>;

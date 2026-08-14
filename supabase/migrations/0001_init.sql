@@ -1,5 +1,5 @@
 -- TurnoFit: esquema inicial (usuarios, maquinas, reservas, cola_espera)
--- + RLS básico + vista pública para las pantallas.
+-- + RLS + triggers de negocio + liberación automática + Realtime + vista pública.
 
 create extension if not exists pgcrypto;
 
@@ -52,6 +52,14 @@ create index reservas_maquina_id_estado_idx on public.reservas (maquina_id, esta
 create index reservas_usuario_id_idx on public.reservas (usuario_id);
 create index cola_espera_maquina_id_posicion_idx on public.cola_espera (maquina_id, posicion);
 create index cola_espera_usuario_id_idx on public.cola_espera (usuario_id);
+
+-- Evita la doble reserva a nivel de concurrencia real: solo puede existir
+-- UNA reserva 'activa' por máquina en cualquier momento. Esta es la
+-- garantía de fondo; el trigger validar_reserva() de más abajo solo
+-- da un mensaje de error legible antes de llegar a esta restricción.
+create unique index reservas_una_activa_por_maquina
+  on public.reservas (maquina_id)
+  where (estado = 'activa');
 
 -- ============================================================
 -- Alta automática de usuarios al registrarse (Supabase Auth)
@@ -178,6 +186,188 @@ to authenticated
 using (auth.uid() = usuario_id or public.is_admin());
 
 -- ============================================================
+-- Validación de reservas
+--
+-- - La máquina debe existir y no estar 'fuera_de_servicio'.
+-- - No puede haber dos reservas 'activa' simultáneas en la misma
+--   máquina (mensaje legible; la garantía dura es el índice único
+--   parcial reservas_una_activa_por_maquina creado arriba).
+-- - La duración de la reserva no puede superar tiempo_max_uso_minutos.
+-- ============================================================
+
+create function public.validar_reserva()
+returns trigger
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare
+  v_maquina public.maquinas%rowtype;
+begin
+  select * into v_maquina from public.maquinas where id = new.maquina_id;
+
+  if not found then
+    raise exception 'La máquina % no existe', new.maquina_id;
+  end if;
+
+  if v_maquina.estado = 'fuera_de_servicio' then
+    raise exception 'La máquina "%" está fuera de servicio', v_maquina.nombre;
+  end if;
+
+  if new.estado = 'activa' then
+    if exists (
+      select 1 from public.reservas
+      where maquina_id = new.maquina_id
+        and estado = 'activa'
+        and id <> coalesce(new.id, '00000000-0000-0000-0000-000000000000'::uuid)
+    ) then
+      raise exception 'La máquina "%" ya tiene una reserva activa', v_maquina.nombre;
+    end if;
+
+    if (new.hora_fin - new.hora_inicio) > (v_maquina.tiempo_max_uso_minutos || ' minutes')::interval then
+      raise exception 'La reserva excede el tiempo máximo permitido (% minutos) para esta máquina',
+        v_maquina.tiempo_max_uso_minutos;
+    end if;
+  end if;
+
+  return new;
+end;
+$$;
+
+create trigger before_reserva_insert_update
+before insert or update on public.reservas
+for each row execute function public.validar_reserva();
+
+-- ============================================================
+-- Sincronización automática del estado de la máquina
+--
+-- Al crear/activar una reserva -> máquina 'ocupada'.
+-- Al completar/cancelar la reserva activa -> máquina vuelve a 'libre'
+-- (salvo que un admin la haya puesto 'fuera_de_servicio' manualmente).
+-- ============================================================
+
+create function public.sincronizar_estado_maquina()
+returns trigger
+language plpgsql
+security definer
+set search_path = public
+as $$
+begin
+  if tg_op = 'INSERT' then
+    if new.estado = 'activa' then
+      update public.maquinas set estado = 'ocupada' where id = new.maquina_id;
+    end if;
+    return new;
+  end if;
+
+  if tg_op = 'UPDATE' then
+    if new.estado = 'activa' and old.estado <> 'activa' then
+      update public.maquinas set estado = 'ocupada' where id = new.maquina_id;
+    elsif old.estado = 'activa' and new.estado <> 'activa' then
+      update public.maquinas
+      set estado = 'libre'
+      where id = new.maquina_id and estado <> 'fuera_de_servicio';
+    end if;
+    return new;
+  end if;
+
+  return new;
+end;
+$$;
+
+create trigger after_reserva_insert_update
+after insert or update on public.reservas
+for each row execute function public.sincronizar_estado_maquina();
+
+-- ============================================================
+-- Liberación automática de reservas vencidas
+--
+-- Marca 'completada' toda reserva 'activa' cuyo hora_fin ya pasó.
+-- El UPDATE dispara sincronizar_estado_maquina(), que libera la
+-- máquina automáticamente. Programada cada minuto con pg_cron.
+--
+-- IMPORTANTE: pg_cron debe habilitarse antes desde el Dashboard de
+-- Supabase (Database > Extensions), no alcanza con este script.
+-- ============================================================
+
+create function public.liberar_reservas_vencidas()
+returns integer
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare
+  v_filas integer;
+begin
+  update public.reservas
+  set estado = 'completada'
+  where estado = 'activa'
+    and hora_fin < now();
+
+  get diagnostics v_filas = row_count;
+  return v_filas;
+end;
+$$;
+
+grant execute on function public.liberar_reservas_vencidas() to service_role;
+
+create extension if not exists pg_cron with schema extensions;
+
+select cron.schedule(
+  'liberar-reservas-vencidas',
+  '* * * * *',
+  $$select public.liberar_reservas_vencidas();$$
+);
+
+-- ============================================================
+-- Cola de espera: posición automática y reordenamiento
+--
+-- Si el cliente no manda 'posicion', se asigna la siguiente
+-- disponible para esa máquina. Al salir alguien de la cola,
+-- se recorren las posiciones de los que quedan para no dejar huecos.
+-- ============================================================
+
+create function public.asignar_posicion_cola()
+returns trigger
+language plpgsql
+security definer
+set search_path = public
+as $$
+begin
+  if new.posicion is null then
+    select coalesce(max(posicion), 0) + 1
+    into new.posicion
+    from public.cola_espera
+    where maquina_id = new.maquina_id;
+  end if;
+  return new;
+end;
+$$;
+
+create trigger before_cola_espera_insert
+before insert on public.cola_espera
+for each row execute function public.asignar_posicion_cola();
+
+create function public.reordenar_cola()
+returns trigger
+language plpgsql
+security definer
+set search_path = public
+as $$
+begin
+  update public.cola_espera
+  set posicion = posicion - 1
+  where maquina_id = old.maquina_id
+    and posicion > old.posicion;
+  return old;
+end;
+$$;
+
+create trigger after_cola_espera_delete
+after delete on public.cola_espera
+for each row execute function public.reordenar_cola();
+
+-- ============================================================
 -- Vista pública para las pantallas (TVs)
 --
 -- Expone estado de máquinas y reservas activas, sin datos sensibles
@@ -204,3 +394,16 @@ left join public.usuarios u
   on u.id = r.usuario_id;
 
 grant select on public.vista_pantallas to anon, authenticated;
+
+-- ============================================================
+-- Realtime (WebSockets)
+--
+-- Las vistas NO se pueden agregar a una publicación de Postgres,
+-- así que las TVs deben suscribirse por Realtime directamente a
+-- 'maquinas' y 'reservas' (y usar vista_pantallas solo para el
+-- select inicial por HTTP).
+-- ============================================================
+
+alter publication supabase_realtime add table public.maquinas;
+alter publication supabase_realtime add table public.reservas;
+alter publication supabase_realtime add table public.cola_espera;
