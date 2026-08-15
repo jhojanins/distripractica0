@@ -7,6 +7,7 @@ const LINKS = [
   { href: "/", label: "Panel" },
   { href: "/maquinas", label: "Máquinas" },
   { href: "/reservas", label: "Reservas y cola" },
+  { href: "/estadisticas", label: "Estadísticas" },
 ];
 
 export function AdminNav() {

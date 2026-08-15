@@ -42,6 +42,19 @@ const secciones = [
       />
     ),
   },
+  {
+    href: "/estadisticas",
+    titulo: "Estadísticas",
+    descripcion: "Máquinas más usadas y últimas reservas.",
+    icono: (
+      <path
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        strokeWidth="1.75"
+        d="M3 13.5l3-3 3 3 5-5m0 0h-3.5M14 5.5H17.5V9"
+      />
+    ),
+  },
 ];
 
 export default async function AdminHome() {
@@ -82,7 +95,7 @@ export default async function AdminHome() {
         ))}
       </div>
 
-      <div className="grid gap-4 sm:grid-cols-3">
+      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         {secciones.map((s) => (
           <Link
             key={s.titulo}

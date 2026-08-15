@@ -1,10 +1,10 @@
-const USUARIOS_URL = process.env.NEXT_PUBLIC_USUARIOS_URL ?? 'http://localhost:3001';
+import { ContactForm } from "../components/ContactForm";
 
 const PASOS = [
   {
     numero: '01',
-    titulo: 'Escaneá el QR',
-    descripcion: 'Cada máquina del gimnasio tiene su propio código QR pegado. Lo escaneás con la cámara del celular, sin instalar nada.',
+    titulo: 'Escanean el QR',
+    descripcion: 'Cada máquina tiene su propio código QR pegado. Tus socios lo escanean con la cámara del celular, sin instalar nada.',
     icono: (
       <path
         strokeLinecap="round"
@@ -16,8 +16,8 @@ const PASOS = [
   },
   {
     numero: '02',
-    titulo: 'Mirá si está libre',
-    descripcion: 'Al instante ves si la máquina está disponible, ocupada o fuera de servicio, y cuánta gente hay esperando.',
+    titulo: 'Ven si está libre',
+    descripcion: 'Al instante ven si la máquina está disponible, ocupada o fuera de servicio, y cuánta gente hay esperando.',
     icono: (
       <path
         strokeLinecap="round"
@@ -29,8 +29,8 @@ const PASOS = [
   },
   {
     numero: '03',
-    titulo: 'Reservá tu turno',
-    descripcion: 'Si está libre, la reservás por un bloque de 5 a 10 minutos. Nadie más puede tomarla mientras dure tu turno.',
+    titulo: 'Reservan su turno',
+    descripcion: 'Si está libre, la reservan por un bloque de 5 a 10 minutos. Nadie más puede tomarla mientras dure el turno.',
     icono: (
       <path
         strokeLinecap="round"
@@ -42,8 +42,8 @@ const PASOS = [
   },
   {
     numero: '04',
-    titulo: 'O anotate en la cola',
-    descripcion: 'Si está ocupada, te sumás a la lista de espera y te avisamos apenas te toca. Sin pelear por la máquina.',
+    titulo: 'O se anotan en cola',
+    descripcion: 'Si está ocupada, se suman a la lista de espera y reciben aviso apenas les toca. Sin pelear por la máquina.',
     icono: (
       <path
         strokeLinecap="round"
@@ -57,9 +57,9 @@ const PASOS = [
 
 const APPS = [
   {
-    titulo: 'Para vos',
-    subtitulo: 'App de usuarios',
-    descripcion: 'Escaneá, reservá y sumate a la cola de espera desde tu celular. Vas directo a la máquina que necesitás, sin dar vueltas.',
+    titulo: 'Para tus socios',
+    subtitulo: 'App de reservas',
+    descripcion: 'Escanean, reservan y se anotan en la cola de espera desde el celular. Van directo a la máquina que necesitan, sin dar vueltas por el salón.',
     icono: (
       <path
         strokeLinecap="round"
@@ -70,9 +70,9 @@ const APPS = [
     ),
   },
   {
-    titulo: 'En el gimnasio',
+    titulo: 'En tu gimnasio',
     subtitulo: 'Pantallas en vivo',
-    descripcion: 'TVs en el salón muestran en tiempo real qué máquina está libre, quién la está usando y cuánta cola tiene cada una.',
+    descripcion: 'TVs en el salón muestran en tiempo real qué máquina está libre, quién la está usando y cuánta cola tiene cada una. Sin instalar sensores.',
     icono: (
       <path
         strokeLinecap="round"
@@ -83,9 +83,9 @@ const APPS = [
     ),
   },
   {
-    titulo: 'Para el staff',
+    titulo: 'Para tu equipo',
     subtitulo: 'Panel de administración',
-    descripcion: 'Alta y baja de máquinas, generación de códigos QR imprimibles, y control de reservas y colas activas en un solo lugar.',
+    descripcion: 'Alta y baja de máquinas, generación de códigos QR imprimibles, y control total de reservas y colas activas desde un solo lugar.',
     icono: (
       <path
         strokeLinecap="round"
@@ -93,6 +93,37 @@ const APPS = [
         strokeWidth="1.75"
         d="M9 3v2m6-2v2M5 8h14M6 8v11a2 2 0 002 2h8a2 2 0 002-2V8H6z"
       />
+    ),
+  },
+];
+
+const BENEFICIOS = [
+  {
+    titulo: 'Menos quejas, más socios contentos',
+    descripcion: 'Tus socios siempre saben qué máquina está libre y cuánto van a esperar. Se acaban los reclamos por "siempre está ocupada".',
+    icono: (
+      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.75" d="M9.813 15.904L9 18.75l-.813-2.846a4.5 4.5 0 00-3.09-3.09L2.25 12l2.846-.813a4.5 4.5 0 003.09-3.09L9 5.25l.813 2.846a4.5 4.5 0 003.09 3.09L15.75 12l-2.846.813a4.5 4.5 0 00-3.09 3.09z" />
+    ),
+  },
+  {
+    titulo: 'Datos reales de uso',
+    descripcion: 'Sabés qué máquinas son las más pedidas y a qué horas se satura el gimnasio, para planificar mejor tus compras y turnos de staff.',
+    icono: (
+      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.75" d="M3 13.5l3-3 3 3 5-5m0 0h-3.5M14 5.5H17.5V9" />
+    ),
+  },
+  {
+    titulo: 'Cero hardware nuevo',
+    descripcion: 'Nada de sensores ni instalaciones caras: imprimís un código QR por máquina y lo pegás. Eso es todo lo que hace falta.',
+    icono: (
+      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.75" d="M6 3h4v4H6V3zm8 0h4v4h-4V3zM6 11h4v4H6v-4zm10 0v4m0 0v4m0-4h4m-4 0h-4" />
+    ),
+  },
+  {
+    titulo: 'Vos tenés el control',
+    descripcion: 'Un panel de administración para dar de alta máquinas, generar sus QR, y ver reservas y colas activas en cualquier momento.',
+    icono: (
+      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.75" d="M9 3v2m6-2v2M5 8h14M6 8v11a2 2 0 002 2h8a2 2 0 002-2V8H6z" />
     ),
   },
 ];
@@ -118,10 +149,10 @@ export default function Home() {
             </span>
           </div>
           <a
-            href={USUARIOS_URL}
+            href="#contacto"
             className="rounded-full bg-emerald-500 px-5 py-2 text-xs font-bold text-zinc-950 shadow-lg shadow-emerald-500/20 transition hover:-translate-y-0.5 hover:bg-emerald-400 hover:shadow-emerald-500/30"
           >
-            Empezar
+            Contactanos
           </a>
         </div>
       </header>
@@ -134,34 +165,34 @@ export default function Home() {
         >
           <div className="h-[36rem] w-[64rem] rounded-full bg-emerald-500/20 blur-[120px]" />
         </div>
+
         <div className="mx-auto max-w-3xl px-6 pb-20 pt-16 text-center sm:pb-28 sm:pt-24">
           <span className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-emerald-400">
             <span className="h-4 w-0.5 bg-emerald-400" />
-            Sistema de reservas para gimnasios
+            Software de gestión para gimnasios
           </span>
 
-          <h1 className="mt-6 text-6xl font-black uppercase leading-[0.95] tracking-tight sm:text-7xl">
-            Reservá tu
-            <br />
-            máquina,
+          <h1 className="mt-6 text-5xl font-black uppercase leading-[0.98] tracking-tight sm:text-6xl">
+            Tus máquinas,
             <br />
             <span className="bg-gradient-to-r from-emerald-300 via-emerald-400 to-emerald-500 bg-clip-text text-transparent">
-              sin filas
+              siempre bajo control
             </span>
           </h1>
 
-          <p className="mx-auto mt-5 max-w-lg text-base text-zinc-400 sm:text-lg">
-            Escaneá el QR de cualquier máquina, mirá si está libre y reservala
-            al instante. Si está ocupada, te anotás en la cola y te avisamos
-            cuando te toca.
+          <p className="mx-auto mt-5 max-w-xl text-base text-zinc-400 sm:text-lg">
+            TurnoFit le da a tu gimnasio un sistema de reservas por QR en
+            tiempo real: tus socios ven qué máquina está libre desde el
+            celular, y vos controlás todo desde un panel. Sin comprar
+            hardware nuevo.
           </p>
 
           <div className="mt-9 flex flex-col items-center justify-center gap-3 sm:flex-row">
             <a
-              href={USUARIOS_URL}
+              href="#contacto"
               className="w-full rounded-full bg-gradient-to-r from-emerald-400 to-emerald-500 px-7 py-3.5 text-sm font-bold text-zinc-950 shadow-xl shadow-emerald-500/25 transition hover:-translate-y-0.5 hover:shadow-emerald-500/40 sm:w-auto"
             >
-              Reservá ahora
+              Contactanos
             </a>
             <a
               href="#como-funciona"
@@ -173,9 +204,9 @@ export default function Home() {
 
           <div className="mx-auto mt-16 flex max-w-lg items-center justify-center gap-8 border-t border-zinc-900 pt-8 text-left sm:gap-12">
             {[
-              ['4', 'apps conectadas'],
+              ['0', 'hardware nuevo'],
               ['5–10', 'min por turno'],
-              ['24/7', 'estado en vivo'],
+              ['24/7', 'control en vivo'],
             ].map(([valor, label]) => (
               <div key={label}>
                 <div className="text-2xl font-extrabold text-zinc-100">{valor}</div>
@@ -190,28 +221,27 @@ export default function Home() {
       <section className="border-y border-zinc-900 bg-zinc-900/20">
         <div className="mx-auto max-w-3xl px-6 py-16 text-center sm:py-20">
           <h2 className="text-3xl font-black uppercase tracking-tight text-zinc-100 sm:text-4xl">
-            Las máquinas siempre están ocupadas,
-            <br className="hidden sm:block" /> pero nadie sabe por cuánto
+            Tus socios se quejan de las máquinas ocupadas,
+            <br className="hidden sm:block" /> y vos no tenés cómo saberlo
           </h2>
           <p className="mx-auto mt-4 max-w-xl text-sm leading-relaxed text-zinc-400 sm:text-base">
-            Sin un sistema de turnos, terminás dando vueltas por el gimnasio
-            adivinando cuándo se va a desocupar la cinta o el rack de
-            sentadillas. TurnoFit le da a cada máquina un estado claro y en
-            tiempo real, visible desde tu celular y desde las pantallas del
-            gimnasio.
+            Sin un sistema de turnos, tu equipo no tiene forma de saber qué
+            máquina está realmente en uso, por cuánto tiempo, ni quién está
+            esperando. Eso se traduce en socios frustrados, reclamos, y una
+            experiencia que no está a la altura de lo que cobrás.
           </p>
         </div>
       </section>
 
-      {/* Cómo funciona */}
+      {/* Cómo funciona (para los socios) */}
       <section id="como-funciona" className="mx-auto max-w-6xl px-6 py-20 sm:py-28">
         <div className="text-center">
           <span className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-emerald-400">
             <span className="h-4 w-0.5 bg-emerald-400" />
-            Cómo funciona
+            Así lo viven tus socios
           </span>
-          <h2 className="mt-3 text-4xl font-black uppercase tracking-tight sm:text-5xl">Cuatro pasos y listo</h2>
-          <p className="mt-2 text-sm text-zinc-400">Desde que entrás al gimnasio hasta que empezás tu serie.</p>
+          <h2 className="mt-3 text-4xl font-black uppercase tracking-tight sm:text-5xl">Cuatro pasos, cero fricción</h2>
+          <p className="mt-2 text-sm text-zinc-400">Lo que van a experimentar en tu gimnasio desde el primer día.</p>
         </div>
 
         <div className="relative mt-14 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
@@ -247,10 +277,10 @@ export default function Home() {
           <div className="text-center">
             <span className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-emerald-400">
               <span className="h-4 w-0.5 bg-emerald-400" />
-              La plataforma
+              La plataforma completa
             </span>
-            <h2 className="mt-3 text-4xl font-black uppercase tracking-tight sm:text-5xl">Un sistema, tres partes</h2>
-            <p className="mt-2 text-sm text-zinc-400">Todo conectado en tiempo real: lo que reservás vos, lo ven las pantallas y lo administra el staff.</p>
+            <h2 className="mt-3 text-4xl font-black uppercase tracking-tight sm:text-5xl">Todo en un solo sistema</h2>
+            <p className="mt-2 text-sm text-zinc-400">Nada que instalar por tu cuenta: todo conectado en tiempo real.</p>
           </div>
 
           <div className="mt-14 grid gap-5 sm:grid-cols-3">
@@ -279,25 +309,63 @@ export default function Home() {
         </div>
       </section>
 
-      {/* CTA final */}
-      <section className="relative overflow-hidden">
+      {/* Por qué te conviene */}
+      <section className="mx-auto max-w-6xl px-6 py-20 sm:py-28">
+        <div className="text-center">
+          <span className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-emerald-400">
+            <span className="h-4 w-0.5 bg-emerald-400" />
+            Beneficios
+          </span>
+          <h2 className="mt-3 text-4xl font-black uppercase tracking-tight sm:text-5xl">
+            Lo que TurnoFit le suma a tu gimnasio
+          </h2>
+        </div>
+
+        <div className="mt-14 grid gap-5 sm:grid-cols-2">
+          {BENEFICIOS.map((b) => (
+            <div
+              key={b.titulo}
+              className="flex gap-4 rounded-2xl border border-zinc-800 bg-zinc-900/60 p-6"
+            >
+              <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-emerald-500/10 text-emerald-400">
+                <svg className="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  {b.icono}
+                </svg>
+              </div>
+              <div>
+                <h3 className="font-bold text-zinc-100">{b.titulo}</h3>
+                <p className="mt-1 text-sm leading-relaxed text-zinc-400">{b.descripcion}</p>
+              </div>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      {/* Contacto */}
+      <section id="contacto" className="relative overflow-hidden border-t border-zinc-900">
         <div
           aria-hidden
           className="pointer-events-none absolute inset-x-0 top-0 -z-10 flex justify-center"
         >
           <div className="h-96 w-[48rem] rounded-full bg-emerald-500/15 blur-[100px]" />
         </div>
-        <div className="mx-auto max-w-3xl px-6 py-20 text-center sm:py-28">
-          <h2 className="text-4xl font-black uppercase tracking-tight sm:text-5xl">Empezá a entrenar sin perder tiempo</h2>
-          <p className="mx-auto mt-3 max-w-md text-sm text-zinc-400 sm:text-base">
-            Escaneá el QR de cualquier máquina del gimnasio y probá TurnoFit ahora mismo.
-          </p>
-          <a
-            href={USUARIOS_URL}
-            className="mt-7 inline-block rounded-full bg-gradient-to-r from-emerald-400 to-emerald-500 px-8 py-3.5 text-sm font-bold text-zinc-950 shadow-xl shadow-emerald-500/25 transition hover:-translate-y-0.5 hover:shadow-emerald-500/40"
-          >
-            Reservá ahora
-          </a>
+        <div className="mx-auto max-w-xl px-6 py-20 sm:py-28">
+          <div className="text-center">
+            <span className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-emerald-400">
+              <span className="h-4 w-0.5 bg-emerald-400" />
+              Empecemos
+            </span>
+            <h2 className="mt-3 text-4xl font-black uppercase tracking-tight sm:text-5xl">
+              Llevá TurnoFit a tu gimnasio
+            </h2>
+            <p className="mx-auto mt-3 max-w-md text-sm text-zinc-400 sm:text-base">
+              Contanos sobre tu gimnasio y te mostramos cómo funciona.
+            </p>
+          </div>
+
+          <div className="mt-10">
+            <ContactForm />
+          </div>
         </div>
       </section>
 
