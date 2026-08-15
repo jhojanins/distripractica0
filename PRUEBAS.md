@@ -9,24 +9,23 @@ si no pasa eso, es un bug — anotalo.
 ## 0. Antes de empezar
 
 - [ ] `npm install` en la raíz del repo (una sola vez).
-- [ ] Cada carpeta en `apps/` tiene su `.env.local` con las credenciales reales
-      de Supabase (copiá `.env.example` de cada app si te falta alguno).
+- [ ] Existe un `.env.local` en la **raíz** del repo con las credenciales
+      reales de Supabase (copiá `.env.example` de la raíz si te falta).
 - [ ] Tenés Node instalado y estás en la rama `jhojan` o `dev` (ahí está todo lo último).
 
 ### Arrancar las 4 apps a la vez
 
-Abrí 4 terminales (o 4 pestañas) en la raíz del repo y corré una en cada una:
+Un solo comando desde la raíz del repo:
 
 ```bash
-npm run dev:landing     # http://localhost:3000
-npm run dev:usuarios    # http://localhost:3001
-npm run dev:pantallas   # http://localhost:3002
-npm run dev:admin       # http://localhost:3003
+npm run dev
 ```
 
-Dejalas corriendo todo el tiempo que dure la prueba — así podés tener
-**pantallas y usuarios abiertas en pestañas separadas al mismo tiempo**,
-que es donde se ve la magia del tiempo real.
+Levanta las 4 apps juntas (landing:3000, usuarios:3001, pantallas:3002,
+admin:3003) con salida coloreada y etiquetada por app en la misma terminal.
+Dejalo corriendo todo el tiempo que dure la prueba y abrí las 4 URLs en
+pestañas del navegador — así podés tener **pantallas y usuarios abiertas al
+mismo tiempo**, que es donde se ve la magia del tiempo real.
 
 ---
 

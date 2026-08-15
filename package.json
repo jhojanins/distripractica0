@@ -7,6 +7,7 @@
     "packages/*"
   ],
   "scripts": {
+    "dev": "concurrently -n landing,usuarios,pantallas,admin -c blue,green,magenta,yellow \"npm:dev:landing\" \"npm:dev:usuarios\" \"npm:dev:pantallas\" \"npm:dev:admin\"",
     "dev:usuarios": "npm run dev --workspace=apps/usuarios",
     "dev:pantallas": "npm run dev --workspace=apps/pantallas",
     "dev:admin": "npm run dev --workspace=apps/admin",
@@ -16,5 +17,9 @@
     "build:admin": "npm run build --workspace=apps/admin",
     "build:landing": "npm run build --workspace=apps/landing",
     "lint": "npm run lint --workspaces --if-present"
+  },
+  "devDependencies": {
+    "concurrently": "^10.0.5",
+    "dotenv-cli": "^11.0.0"
   }
 }

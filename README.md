@@ -99,8 +99,8 @@ turnofit/
 ├── supabase/
 │   ├── migrations/     → SQL versionado: tablas + políticas RLS.
 │   └── seed.sql         → Datos de ejemplo para desarrollo local.
-├── .env.example         → Referencia de todas las variables de entorno del proyecto.
-└── package.json          → Workspaces raíz.
+├── .env.example         → Único archivo de variables de entorno (copiar a .env.local en la raíz).
+└── package.json          → Workspaces raíz + `npm run dev` levanta las 4 apps a la vez.
 ```
 
 Cada integrante trabaja **solo dentro de su carpeta en `apps/`**, así que no
@@ -204,14 +204,15 @@ Para desarrollo 100% local con Docker en vez de un proyecto en la nube,
 puedes usar `npx supabase start` (usa `supabase/migrations` y
 `supabase/seed.sql` automáticamente).
 
-### 3. Variables de entorno de tu app
+### 3. Variables de entorno: un solo archivo para las 4 apps
 
-Cada app lee su **propio** `.env.local` (Next.js no lee `.env.example` de la
-raíz automáticamente). Dentro de tu carpeta:
+No hay un `.env.local` por carpeta: hay **uno solo, en la raíz del repo**.
+Cada `next.config.ts` (vía `dotenv-cli` en los scripts `dev`/`build`/`start`
+de cada app) lo carga automáticamente, así que no hay nada que duplicar
+manualmente.
 
 ```bash
-cd apps/<tu-app>          # usuarios | pantallas | admin | landing
-cp .env.example .env.local
+cp .env.example .env.local   # en la raíz del repo
 ```
 
 Y completa los valores con los de tu proyecto Supabase (Project Settings >
@@ -219,26 +220,28 @@ API):
 
 - `NEXT_PUBLIC_SUPABASE_URL`
 - `NEXT_PUBLIC_SUPABASE_ANON_KEY`
-- `SUPABASE_SERVICE_ROLE_KEY` (solo en `apps/admin`, uso exclusivo en servidor)
+- `SUPABASE_SERVICE_ROLE_KEY` (solo la usa `apps/admin`, en servidor)
+- `NEXT_PUBLIC_USUARIOS_URL` (opcional; por defecto `http://localhost:3001`)
 
-`apps/landing` no necesita variables de entorno por ahora.
-
-### 4. Corre tu app
-
-Desde la raíz, usando el script correspondiente:
+### 4. Corre todo con un solo comando
 
 ```bash
-npm run dev:usuarios     # http://localhost:3001
-npm run dev:pantallas    # http://localhost:3002
-npm run dev:admin        # http://localhost:3003
-npm run dev:landing      # http://localhost:3000
+npm run dev
 ```
 
-O directamente dentro de tu carpeta:
+Esto levanta **las 4 apps a la vez** (con [`concurrently`](https://www.npmjs.com/package/concurrently), salida
+coloreada y etiquetada por app):
+
+- `apps/landing` → http://localhost:3000
+- `apps/usuarios` → http://localhost:3001
+- `apps/pantallas` → http://localhost:3002
+- `apps/admin` → http://localhost:3003
+
+Si solo querés correr una app (por ejemplo mientras trabajás únicamente en
+la tuya), también podés hacerlo por separado:
 
 ```bash
-cd apps/usuarios
-npm run dev
+npm run dev:usuarios     # o dev:pantallas / dev:admin / dev:landing
 ```
 
 Cada app corre en un puerto fijo distinto para que las 4 puedan levantarse
@@ -262,11 +265,11 @@ import type { Maquina } from "@turnofit/shared";
 No requiere build: cada app de Next.js lo transpila directamente gracias a
 `transpilePackages` en su `next.config.ts`.
 
-## Estado de este esqueleto
+## Estado del proyecto
 
-Lo que hay ahora es solo la base para que las 4 personas puedan clonar y
-trabajar en paralelo: apps de Next.js + Tailwind funcionando, tipos y
-cliente de Supabase compartidos, y el esquema SQL con RLS. **Todavía no**
-está implementada la lógica de negocio (flujo de reservas, cola de espera,
-generación de QR, suscripciones en tiempo real) — eso se construye dentro de
-cada carpeta en `apps/`.
+Las 4 apps están conectadas al Supabase real y funcionando de punta a
+punta: login y reservas en `apps/usuarios`, estado en vivo por Realtime en
+`apps/pantallas`, login + CRUD de máquinas + generación de QR + panel de
+reservas/cola en `apps/admin`, y la landing de presentación en
+`apps/landing`. La guía [`PRUEBAS.md`](PRUEBAS.md) tiene el checklist para
+probar todo el flujo a mano.
