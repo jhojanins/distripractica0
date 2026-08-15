@@ -1,5 +1,6 @@
 import { createClient } from "@/lib/supabase/server";
 import { ConfirmSubmitButton } from "@/components/ConfirmSubmitButton";
+import { RealtimeRefresher } from "@/components/RealtimeRefresher";
 import { cancelarReserva, cancelarColaEspera, liberarVencidas } from "./actions";
 
 function formatoHora(iso: string | null) {
@@ -31,6 +32,7 @@ export default async function ReservasPage() {
 
   return (
     <div className="space-y-10">
+      <RealtimeRefresher tablas={["reservas", "cola_espera"]} />
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h1 className="text-3xl font-black uppercase tracking-tight">Reservas y cola</h1>

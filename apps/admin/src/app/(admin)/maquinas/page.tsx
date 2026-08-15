@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
 import { ConfirmSubmitButton } from "@/components/ConfirmSubmitButton";
+import { RealtimeRefresher } from "@/components/RealtimeRefresher";
 import { eliminarMaquina } from "./actions";
 import type { EstadoMaquina } from "@turnofit/shared";
 
@@ -31,6 +32,7 @@ export default async function MaquinasPage() {
 
   return (
     <div className="space-y-6">
+      <RealtimeRefresher tablas={["maquinas"]} />
       <div className="flex items-center justify-between">
         <div>
           <h1 className="text-3xl font-black uppercase tracking-tight">Máquinas</h1>

@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
+import { RealtimeRefresher } from "@/components/RealtimeRefresher";
 
 const secciones = [
   {
@@ -63,6 +64,7 @@ export default async function AdminHome() {
 
   return (
     <div className="space-y-10">
+      <RealtimeRefresher tablas={["maquinas", "reservas", "cola_espera"]} />
       <div>
         <h1 className="text-3xl font-black uppercase tracking-tight">Panel de administración</h1>
         <p className="mt-1 text-sm text-zinc-400">Gestión de máquinas, QR y reservas de TurnoFit.</p>
