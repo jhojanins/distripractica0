@@ -120,13 +120,6 @@ export default function PantallasPage() {
     });
   }, [maquinas]);
 
-  const recienReservadas = maquinasOrdenadas.filter(
-    (m) =>
-      m.maquina_estado === "ocupada" &&
-      m.hora_inicio &&
-      (minutosDesde(m.hora_inicio) ?? Infinity) <= RECIEN_RESERVADA_MINUTOS
-  );
-
   if (cargando) {
     return (
       <div className="flex min-h-screen flex-col items-center justify-center gap-4 bg-black text-white">
@@ -168,7 +161,7 @@ export default function PantallasPage() {
           </p>
         </div>
       ) : (
-        <div className="grid gap-8 pb-40 xl:grid-cols-[2fr_1fr]">
+        <div className="pb-40">
           {/* Lista completa: todas las máquinas, ocupadas primero y entre
               ellas, la reservada más recientemente arriba de todo. */}
           <section>
@@ -238,47 +231,6 @@ export default function PantallasPage() {
                 );
               })}
             </div>
-          </section>
-
-          {/* Actividad reciente: destaca lo que se acaba de reservar,
-              para que se note al toque sin tener que leer toda la lista. */}
-          <section>
-            <h2 className="mb-3 flex items-center gap-2 text-xs font-bold uppercase tracking-[0.2em] text-gray-500">
-              <span className="h-3 w-0.5 bg-red-500" />
-              Actividad reciente
-            </h2>
-
-            {recienReservadas.length === 0 ? (
-              <div className="rounded-2xl border border-dashed border-gray-800 p-6 text-center text-sm text-gray-600">
-                Nadie reservó una máquina en los últimos {RECIEN_RESERVADA_MINUTOS} minutos.
-              </div>
-            ) : (
-              <div className="space-y-3">
-                {recienReservadas.map((item) => {
-                  const min = minutosDesde(item.hora_inicio);
-                  return (
-                    <div
-                      key={item.maquina_id}
-                      className="relative overflow-hidden rounded-2xl border border-red-500/40 bg-red-950/20 p-5 shadow-[0_0_40px_-15px_rgba(239,68,68,0.4)]"
-                    >
-                      <div className="flex items-center gap-2">
-                        <span className="relative flex h-2 w-2">
-                          <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-red-400 opacity-75" />
-                          <span className="relative inline-flex h-2 w-2 rounded-full bg-red-400" />
-                        </span>
-                        <span className="text-[11px] font-extrabold uppercase tracking-widest text-red-400">
-                          {min !== null && min < 1 ? "Justo ahora" : `Hace ${min} min`}
-                        </span>
-                      </div>
-                      <h3 className="mt-2 text-2xl font-black leading-tight">{item.maquina_nombre}</h3>
-                      <p className="mt-1 text-sm text-gray-300">
-                        Reservada por <span className="font-semibold text-white">{item.usuario_nombre}</span>
-                      </p>
-                    </div>
-                  );
-                })}
-              </div>
-            )}
           </section>
 
           <div className="fixed bottom-8 right-8 w-72 overflow-hidden rounded-2xl border border-gray-700 bg-black/70 shadow-2xl backdrop-blur-md lg:w-80">
