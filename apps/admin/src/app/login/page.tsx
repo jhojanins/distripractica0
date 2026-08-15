@@ -8,13 +8,13 @@ export default async function LoginPage({
   const { error } = await searchParams;
 
   return (
-    <main className="flex min-h-screen items-center justify-center bg-neutral-950 px-6 text-neutral-100">
+    <main className="flex min-h-screen items-center justify-center bg-zinc-950 px-6 text-zinc-100">
       <form
         action={login}
-        className="w-full max-w-sm space-y-4 rounded-xl border border-neutral-800 bg-neutral-900 p-8"
+        className="w-full max-w-sm space-y-4 rounded-xl border border-zinc-800 bg-zinc-900 p-8"
       >
         <div className="text-center">
-          <span className="rounded-full bg-amber-500/10 px-4 py-1 text-sm font-medium text-amber-400">
+          <span className="rounded-full bg-emerald-500/10 px-4 py-1 text-sm font-medium text-emerald-400">
             TurnoFit
           </span>
           <h1 className="mt-3 text-xl font-bold">Acceso administrador</h1>
@@ -27,7 +27,7 @@ export default async function LoginPage({
         )}
 
         <div className="space-y-1">
-          <label htmlFor="email" className="text-sm text-neutral-400">
+          <label htmlFor="email" className="text-sm text-zinc-400">
             Email
           </label>
           <input
@@ -36,12 +36,12 @@ export default async function LoginPage({
             type="email"
             autoComplete="email"
             required
-            className="w-full rounded-md border border-neutral-700 bg-neutral-950 px-3 py-2 text-sm outline-none focus:border-amber-500"
+            className="w-full rounded-md border border-zinc-700 bg-zinc-950 px-3 py-2 text-sm outline-none focus:border-emerald-500"
           />
         </div>
 
         <div className="space-y-1">
-          <label htmlFor="password" className="text-sm text-neutral-400">
+          <label htmlFor="password" className="text-sm text-zinc-400">
             Contraseña
           </label>
           <input
@@ -50,13 +50,13 @@ export default async function LoginPage({
             type="password"
             autoComplete="current-password"
             required
-            className="w-full rounded-md border border-neutral-700 bg-neutral-950 px-3 py-2 text-sm outline-none focus:border-amber-500"
+            className="w-full rounded-md border border-zinc-700 bg-zinc-950 px-3 py-2 text-sm outline-none focus:border-emerald-500"
           />
         </div>
 
         <button
           type="submit"
-          className="w-full rounded-md bg-amber-500 px-3 py-2 text-sm font-semibold text-neutral-950 transition hover:bg-amber-400"
+          className="w-full rounded-md bg-emerald-500 px-3 py-2 text-sm font-semibold text-zinc-950 transition hover:bg-emerald-400"
         >
           Entrar
         </button>

@@ -23,7 +23,7 @@ export default function AdminHome() {
     <div className="mx-auto max-w-4xl space-y-6">
       <div>
         <h1 className="text-2xl font-bold">Panel de administración</h1>
-        <p className="text-neutral-400">Gestión de máquinas, QR y reservas de TurnoFit.</p>
+        <p className="text-zinc-400">Gestión de máquinas, QR y reservas de TurnoFit.</p>
       </div>
 
       <div className="grid gap-4 sm:grid-cols-3">
@@ -31,10 +31,10 @@ export default function AdminHome() {
           <Link
             key={s.titulo}
             href={s.href}
-            className="rounded-xl border border-neutral-800 bg-neutral-900 p-5 transition hover:border-amber-500/50"
+            className="rounded-xl border border-zinc-800 bg-zinc-900 p-5 transition hover:border-emerald-500/50"
           >
             <h2 className="font-semibold">{s.titulo}</h2>
-            <p className="mt-1 text-sm text-neutral-400">{s.descripcion}</p>
+            <p className="mt-1 text-sm text-zinc-400">{s.descripcion}</p>
           </Link>
         ))}
       </div>

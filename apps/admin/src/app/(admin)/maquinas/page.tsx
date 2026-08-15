@@ -28,11 +28,11 @@ export default async function MaquinasPage() {
       <div className="flex items-center justify-between">
         <div>
           <h1 className="text-2xl font-bold">Máquinas</h1>
-          <p className="text-neutral-400">Alta, edición y baja de máquinas del gimnasio.</p>
+          <p className="text-zinc-400">Alta, edición y baja de máquinas del gimnasio.</p>
         </div>
         <Link
           href="/maquinas/nueva"
-          className="rounded-md bg-amber-500 px-4 py-2 text-sm font-semibold text-neutral-950 transition hover:bg-amber-400"
+          className="rounded-md bg-emerald-500 px-4 py-2 text-sm font-semibold text-zinc-950 transition hover:bg-emerald-400"
         >
           + Nueva máquina
         </Link>
@@ -44,9 +44,9 @@ export default async function MaquinasPage() {
         </p>
       )}
 
-      <div className="overflow-x-auto rounded-xl border border-neutral-800">
+      <div className="overflow-x-auto rounded-xl border border-zinc-800">
         <table className="w-full text-left text-sm">
-          <thead className="bg-neutral-900 text-neutral-400">
+          <thead className="bg-zinc-900 text-zinc-400">
             <tr>
               <th className="px-4 py-3 font-medium">Nombre</th>
               <th className="px-4 py-3 font-medium">Tipo</th>
@@ -55,12 +55,12 @@ export default async function MaquinasPage() {
               <th className="px-4 py-3 font-medium">Acciones</th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-neutral-800">
+          <tbody className="divide-y divide-zinc-800">
             {maquinas?.map((m) => (
               <tr key={m.id}>
                 <td className="px-4 py-3 font-medium">{m.nombre}</td>
-                <td className="px-4 py-3 text-neutral-400">{m.tipo}</td>
-                <td className="px-4 py-3 text-neutral-400">{m.tiempo_max_uso_minutos} min</td>
+                <td className="px-4 py-3 text-zinc-400">{m.tipo}</td>
+                <td className="px-4 py-3 text-zinc-400">{m.tiempo_max_uso_minutos} min</td>
                 <td className="px-4 py-3">
                   <span
                     className={`rounded-full px-2.5 py-1 text-xs font-medium ${ESTADO_ESTILO[m.estado]}`}
@@ -72,13 +72,13 @@ export default async function MaquinasPage() {
                   <div className="flex gap-3">
                     <Link
                       href={`/maquinas/${m.id}/editar`}
-                      className="text-neutral-400 hover:text-amber-400"
+                      className="text-zinc-400 hover:text-emerald-400"
                     >
                       Editar
                     </Link>
                     <Link
                       href={`/maquinas/${m.id}/qr`}
-                      className="text-neutral-400 hover:text-amber-400"
+                      className="text-zinc-400 hover:text-emerald-400"
                     >
                       QR
                     </Link>
@@ -86,7 +86,7 @@ export default async function MaquinasPage() {
                       <input type="hidden" name="id" value={m.id} />
                       <ConfirmSubmitButton
                         confirmMessage={`¿Eliminar "${m.nombre}"? Esta acción no se puede deshacer.`}
-                        className="text-neutral-400 hover:text-red-400"
+                        className="text-zinc-400 hover:text-red-400"
                       >
                         Eliminar
                       </ConfirmSubmitButton>
@@ -97,7 +97,7 @@ export default async function MaquinasPage() {
             ))}
             {maquinas?.length === 0 && (
               <tr>
-                <td colSpan={5} className="px-4 py-8 text-center text-neutral-500">
+                <td colSpan={5} className="px-4 py-8 text-center text-zinc-500">
                   Todavía no hay máquinas cargadas.
                 </td>
               </tr>

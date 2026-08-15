@@ -34,14 +34,14 @@ export default async function ReservasPage() {
       <div className="flex items-center justify-between">
         <div>
           <h1 className="text-2xl font-bold">Reservas y cola</h1>
-          <p className="text-neutral-400">
+          <p className="text-zinc-400">
             Reservas activas y lista de espera en tiempo real por máquina.
           </p>
         </div>
         <form action={liberarVencidas}>
           <button
             type="submit"
-            className="rounded-md border border-neutral-700 px-4 py-2 text-sm hover:bg-neutral-900"
+            className="rounded-md border border-zinc-700 px-4 py-2 text-sm hover:bg-zinc-900"
           >
             Liberar reservas vencidas
           </button>
@@ -55,9 +55,9 @@ export default async function ReservasPage() {
             {errorReservas.message}
           </p>
         )}
-        <div className="overflow-x-auto rounded-xl border border-neutral-800">
+        <div className="overflow-x-auto rounded-xl border border-zinc-800">
           <table className="w-full text-left text-sm">
-            <thead className="bg-neutral-900 text-neutral-400">
+            <thead className="bg-zinc-900 text-zinc-400">
               <tr>
                 <th className="px-4 py-3 font-medium">Máquina</th>
                 <th className="px-4 py-3 font-medium">Usuario</th>
@@ -66,19 +66,19 @@ export default async function ReservasPage() {
                 <th className="px-4 py-3 font-medium">Acciones</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-neutral-800">
+            <tbody className="divide-y divide-zinc-800">
               {reservas?.map((r) => (
                 <tr key={r.id}>
                   <td className="px-4 py-3 font-medium">{r.maquinas?.nombre}</td>
-                  <td className="px-4 py-3 text-neutral-400">{r.usuarios?.nombre}</td>
-                  <td className="px-4 py-3 text-neutral-400">{formatoHora(r.hora_inicio)}</td>
-                  <td className="px-4 py-3 text-neutral-400">{formatoHora(r.hora_fin)}</td>
+                  <td className="px-4 py-3 text-zinc-400">{r.usuarios?.nombre}</td>
+                  <td className="px-4 py-3 text-zinc-400">{formatoHora(r.hora_inicio)}</td>
+                  <td className="px-4 py-3 text-zinc-400">{formatoHora(r.hora_fin)}</td>
                   <td className="px-4 py-3">
                     <form action={cancelarReserva}>
                       <input type="hidden" name="id" value={r.id} />
                       <ConfirmSubmitButton
                         confirmMessage="¿Cancelar esta reserva?"
-                        className="text-neutral-400 hover:text-red-400"
+                        className="text-zinc-400 hover:text-red-400"
                       >
                         Cancelar
                       </ConfirmSubmitButton>
@@ -88,7 +88,7 @@ export default async function ReservasPage() {
               ))}
               {reservas?.length === 0 && (
                 <tr>
-                  <td colSpan={5} className="px-4 py-8 text-center text-neutral-500">
+                  <td colSpan={5} className="px-4 py-8 text-center text-zinc-500">
                     No hay reservas activas ahora mismo.
                   </td>
                 </tr>
@@ -105,9 +105,9 @@ export default async function ReservasPage() {
             {errorCola.message}
           </p>
         )}
-        <div className="overflow-x-auto rounded-xl border border-neutral-800">
+        <div className="overflow-x-auto rounded-xl border border-zinc-800">
           <table className="w-full text-left text-sm">
-            <thead className="bg-neutral-900 text-neutral-400">
+            <thead className="bg-zinc-900 text-zinc-400">
               <tr>
                 <th className="px-4 py-3 font-medium">Máquina</th>
                 <th className="px-4 py-3 font-medium">Usuario</th>
@@ -116,13 +116,13 @@ export default async function ReservasPage() {
                 <th className="px-4 py-3 font-medium">Acciones</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-neutral-800">
+            <tbody className="divide-y divide-zinc-800">
               {cola?.map((c) => (
                 <tr key={c.id}>
                   <td className="px-4 py-3 font-medium">{c.maquinas?.nombre}</td>
-                  <td className="px-4 py-3 text-neutral-400">{c.usuarios?.nombre}</td>
-                  <td className="px-4 py-3 text-neutral-400">#{c.posicion}</td>
-                  <td className="px-4 py-3 text-neutral-400">
+                  <td className="px-4 py-3 text-zinc-400">{c.usuarios?.nombre}</td>
+                  <td className="px-4 py-3 text-zinc-400">#{c.posicion}</td>
+                  <td className="px-4 py-3 text-zinc-400">
                     {COLA_ESTADO_LABEL[c.estado] ?? c.estado}
                   </td>
                   <td className="px-4 py-3">
@@ -130,7 +130,7 @@ export default async function ReservasPage() {
                       <input type="hidden" name="id" value={c.id} />
                       <ConfirmSubmitButton
                         confirmMessage="¿Sacar a esta persona de la cola?"
-                        className="text-neutral-400 hover:text-red-400"
+                        className="text-zinc-400 hover:text-red-400"
                       >
                         Quitar
                       </ConfirmSubmitButton>
@@ -140,7 +140,7 @@ export default async function ReservasPage() {
               ))}
               {cola?.length === 0 && (
                 <tr>
-                  <td colSpan={5} className="px-4 py-8 text-center text-neutral-500">
+                  <td colSpan={5} className="px-4 py-8 text-center text-zinc-500">
                     Nadie está en cola ahora mismo.
                   </td>
                 </tr>

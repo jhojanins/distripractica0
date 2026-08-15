@@ -51,7 +51,7 @@ export const QRScannerModal: React.FC<QRScannerModalProps> = ({
             });
           }
         },
-        (_errorMessage) => {
+        () => {
           // Errores de lectura cuadro a cuadro (se ignoran silenciosamente)
         }
       )
@@ -142,7 +142,7 @@ export const QRScannerModal: React.FC<QRScannerModalProps> = ({
               }}
               className="rounded-lg bg-zinc-800 px-2.5 py-1 text-[11px] font-semibold text-emerald-400 border border-emerald-500/30 hover:bg-emerald-500 hover:text-zinc-950 transition-colors"
             >
-              Simular lect. "{qrTest}"
+              Simular lect. &quot;{qrTest}&quot;
             </button>
           ))}
         </div>

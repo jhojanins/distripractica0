@@ -14,7 +14,7 @@ export const ListaEsperaView: React.FC<ListaEsperaViewProps> = ({ maquinas }) =>
   });
 
   // 2. Calcular qué tipos de máquinas están 100% Ocupados / No disponibles para priorizarlas
-  const tiposOrdenados = Object.entries(tiposMap).sort(([_tipoA, listA], [_tipoB, listB]) => {
+  const tiposOrdenados = Object.entries(tiposMap).sort(([, listA], [, listB]) => {
     const ocupadasA = listA.filter((m) => m.estado !== 'libre').length;
     const ocupadasB = listB.filter((m) => m.estado !== 'libre').length;
     const pctA = ocupadasA / listA.length;

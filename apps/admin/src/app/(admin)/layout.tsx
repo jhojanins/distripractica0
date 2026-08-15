@@ -26,16 +26,16 @@ export default async function AdminLayout({
 
   if (usuario?.rol !== "admin") {
     return (
-      <main className="flex min-h-screen flex-col items-center justify-center gap-4 bg-neutral-950 px-6 text-center text-neutral-100">
+      <main className="flex min-h-screen flex-col items-center justify-center gap-4 bg-zinc-950 px-6 text-center text-zinc-100">
         <h1 className="text-xl font-bold">Sin permisos de administrador</h1>
-        <p className="max-w-sm text-neutral-400">
+        <p className="max-w-sm text-zinc-400">
           Tu cuenta ({user.email}) existe pero todavía no tiene rol de admin.
           Pedile a quien ya sea admin que te lo asigne.
         </p>
         <form action={logout}>
           <button
             type="submit"
-            className="rounded-md border border-neutral-700 px-4 py-2 text-sm hover:bg-neutral-900"
+            className="rounded-md border border-zinc-700 px-4 py-2 text-sm hover:bg-zinc-900"
           >
             Cerrar sesión
           </button>
@@ -45,29 +45,29 @@ export default async function AdminLayout({
   }
 
   return (
-    <div className="min-h-screen bg-neutral-950 text-neutral-100">
-      <header className="flex items-center justify-between border-b border-neutral-800 px-6 py-4 print:hidden">
+    <div className="min-h-screen bg-zinc-950 text-zinc-100">
+      <header className="flex items-center justify-between border-b border-zinc-800 px-6 py-4 print:hidden">
         <div className="flex items-center gap-6">
-          <span className="rounded-full bg-amber-500/10 px-3 py-1 text-xs font-medium text-amber-400">
+          <span className="rounded-full bg-emerald-500/10 px-3 py-1 text-xs font-medium text-emerald-400">
             TurnoFit Admin
           </span>
-          <nav className="flex gap-4 text-sm text-neutral-400">
-            <Link href="/" className="hover:text-neutral-100">
+          <nav className="flex gap-4 text-sm text-zinc-400">
+            <Link href="/" className="hover:text-zinc-100">
               Panel
             </Link>
-            <Link href="/maquinas" className="hover:text-neutral-100">
+            <Link href="/maquinas" className="hover:text-zinc-100">
               Máquinas
             </Link>
-            <Link href="/reservas" className="hover:text-neutral-100">
+            <Link href="/reservas" className="hover:text-zinc-100">
               Reservas y cola
             </Link>
           </nav>
         </div>
         <form action={logout} className="flex items-center gap-3">
-          <span className="text-sm text-neutral-400">{usuario.nombre}</span>
+          <span className="text-sm text-zinc-400">{usuario.nombre}</span>
           <button
             type="submit"
-            className="rounded-md border border-neutral-700 px-3 py-1.5 text-sm hover:bg-neutral-900"
+            className="rounded-md border border-zinc-700 px-3 py-1.5 text-sm hover:bg-zinc-900"
           >
             Cerrar sesión
           </button>

@@ -2,9 +2,10 @@
 
 import { useEffect, useState } from "react";
 import { supabase } from "@turnofit/shared";
+import type { PantallasEstado } from "@turnofit/shared";
 
 export default function PantallasPage() {
-  const [maquinas, setMaquinas] = useState<any[]>([]);
+  const [maquinas, setMaquinas] = useState<PantallasEstado[]>([]);
   const [cargando, setCargando] = useState(true);
 
   useEffect(() => {
@@ -61,7 +62,7 @@ export default function PantallasPage() {
   return (
     <main className="min-h-screen bg-black text-white p-10 flex flex-col">
       <header className="flex justify-between items-center mb-16 border-b border-gray-800 pb-6">
-        <h1 className="text-7xl font-extrabold text-blue-500 tracking-tight">
+        <h1 className="text-7xl font-extrabold text-emerald-500 tracking-tight">
           TurnoFit
         </h1>
         <div className="text-right">
@@ -80,7 +81,7 @@ export default function PantallasPage() {
         <div className="flex-1 flex flex-col items-center justify-center border-4 border-dashed border-gray-700 rounded-[2rem] p-10">
           <p className="text-4xl text-gray-400 font-semibold mb-4">No hay datos en la pantalla</p>
           <p className="text-xl text-gray-500 text-center max-w-2xl">
-            Asegúrate de que el backend esté alimentando correctamente la tabla <code className="bg-gray-800 p-1 rounded text-blue-400">pantallas_estado</code>.
+            Asegúrate de que el backend esté alimentando correctamente la tabla <code className="bg-gray-800 p-1 rounded text-emerald-400">pantallas_estado</code>.
           </p>
         </div>
       ) : (
@@ -97,7 +98,7 @@ export default function PantallasPage() {
                 <div className="flex justify-between items-start mb-4">
                   <h2 className="text-5xl font-black leading-tight w-3/4">{item.maquina_nombre}</h2>
                   {item.en_cola > 0 && (
-                    <div className="bg-blue-600 text-white rounded-full h-16 w-16 flex items-center justify-center text-2xl font-bold shadow-lg">
+                    <div className="bg-emerald-600 text-white rounded-full h-16 w-16 flex items-center justify-center text-2xl font-bold shadow-lg">
                       +{item.en_cola}
                     </div>
                   )}
@@ -118,7 +119,7 @@ export default function PantallasPage() {
                     <p className="text-4xl font-bold text-white">{item.usuario_nombre}</p>
 
                     {item.siguiente_nombre && (
-                      <p className="text-xl text-blue-400 mt-4">
+                      <p className="text-xl text-emerald-400 mt-4">
                         <span className="text-gray-500">Siguiente:</span> {item.siguiente_nombre}
                       </p>
                     )}
