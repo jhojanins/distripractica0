@@ -32,14 +32,17 @@ que es donde se ve la magia del tiempo real.
 
 ## 1. Paso 0: asegurate de tener un admin
 
-Sin esto no vas a poder entrar al panel de `apps/admin`.
+Sin esto no vas a poder entrar al panel de `apps/admin`. Hoy no hay
+**ningún** usuario con `rol = 'admin'` en la base — hay que crearlo a mano,
+una sola vez.
 
 - [ ] Entrá a `apps/usuarios` (http://localhost:3001) y registrate con tu
       email real (botón de perfil arriba a la derecha → "Regístrate aquí").
 - [ ] Si el proyecto pide confirmar el email, revisá tu correo y confirmá
       antes de seguir.
-- [ ] Alguien con acceso al **SQL Editor** de Supabase corre esto una vez
-      (cambiando el email por el tuyo):
+- [ ] Alguien con acceso al **SQL Editor** de Supabase (Kevin, u otro
+      admin del proyecto) corre esto una vez, cambiando el email por el
+      tuyo:
 
   ```sql
   alter table public.usuarios disable trigger before_usuarios_update_rol;
@@ -47,12 +50,8 @@ Sin esto no vas a poder entrar al panel de `apps/admin`.
   alter table public.usuarios enable trigger before_usuarios_update_rol;
   ```
 
-- [ ] Confirmá que quedaste admin (opcional, si tenés acceso a Supabase):
-      `select nombre, rol from usuarios;` → tu fila debe decir `rol = 'admin'`.
-
-> Nota: al momento de escribir esto, la cuenta `jhojanrivera61@gmail.com`
-> todavía figura como `usuario`, no `admin`. Si es la tuya, hacé este paso
-> antes de seguir con la sección de Admin.
+- [ ] Confirmá que quedaste admin: `select nombre, rol from usuarios;` →
+      tu fila debe decir `rol = 'admin'`.
 
 ---
 
