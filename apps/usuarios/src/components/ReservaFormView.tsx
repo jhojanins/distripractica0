@@ -219,13 +219,19 @@ export const ReservaFormView: React.FC<ReservaFormViewProps> = ({
         </form>
       ) : (
         /* Pantalla de Éxito */
-        <div className="rounded-2xl border border-emerald-500/40 bg-emerald-500/10 p-6 text-center space-y-3">
-          <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-emerald-500 text-zinc-950">
+        <div className="relative overflow-hidden rounded-2xl border border-emerald-500/40 bg-emerald-500/10 p-6 text-center space-y-3">
+          <div
+            aria-hidden
+            className="pointer-events-none absolute inset-x-0 -top-12 flex justify-center"
+          >
+            <div className="h-40 w-56 rounded-full bg-emerald-500/20 blur-3xl" />
+          </div>
+          <div className="relative mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-gradient-to-br from-emerald-400 to-emerald-500 text-zinc-950 shadow-lg shadow-emerald-500/30">
             <svg className="h-8 w-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="3" d="M5 13l4 4L19 7" />
             </svg>
           </div>
-          <h3 className="text-xl font-extrabold text-emerald-400">¡Reserva Registrada!</h3>
+          <h3 className="relative text-xl font-extrabold text-emerald-400">¡Reserva Registrada!</h3>
           <p className="text-xs text-zinc-300">
             Has reservado <strong className="text-emerald-300">{maquinaActual.nombre}</strong> por{' '}
             <strong className="text-emerald-300">{duracionSeleccionada} min</strong>.

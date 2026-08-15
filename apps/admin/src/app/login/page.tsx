@@ -8,26 +8,34 @@ export default async function LoginPage({
   const { error } = await searchParams;
 
   return (
-    <main className="flex min-h-screen items-center justify-center bg-zinc-950 px-6 text-zinc-100">
+    <main className="relative flex min-h-screen items-center justify-center overflow-hidden bg-zinc-950 px-6 text-zinc-100">
+      <div
+        aria-hidden
+        className="pointer-events-none absolute inset-x-0 -top-32 flex justify-center"
+      >
+        <div className="h-96 w-[42rem] rounded-full bg-emerald-500/15 blur-[100px]" />
+      </div>
+
       <form
         action={login}
-        className="w-full max-w-sm space-y-4 rounded-xl border border-zinc-800 bg-zinc-900 p-8"
+        className="relative w-full max-w-sm space-y-5 rounded-2xl border border-zinc-800 bg-zinc-900/80 p-8 shadow-2xl shadow-black/40 backdrop-blur"
       >
         <div className="text-center">
-          <span className="rounded-full bg-emerald-500/10 px-4 py-1 text-sm font-medium text-emerald-400">
-            TurnoFit
-          </span>
-          <h1 className="mt-3 text-xl font-bold">Acceso administrador</h1>
+          <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-to-br from-emerald-400 to-emerald-600 text-base font-extrabold text-zinc-950 shadow-lg shadow-emerald-500/30">
+            TF
+          </div>
+          <h1 className="mt-4 text-xl font-extrabold tracking-tight">Acceso administrador</h1>
+          <p className="mt-1 text-xs text-zinc-500">Panel de gestión de TurnoFit</p>
         </div>
 
         {error && (
-          <p className="rounded-md bg-red-500/10 px-3 py-2 text-sm text-red-400">
+          <p className="rounded-xl border border-red-500/20 bg-red-500/10 px-3 py-2.5 text-sm text-red-400">
             {error}
           </p>
         )}
 
-        <div className="space-y-1">
-          <label htmlFor="email" className="text-sm text-zinc-400">
+        <div className="space-y-1.5">
+          <label htmlFor="email" className="text-xs font-semibold text-zinc-400">
             Email
           </label>
           <input
@@ -36,12 +44,12 @@ export default async function LoginPage({
             type="email"
             autoComplete="email"
             required
-            className="w-full rounded-md border border-zinc-700 bg-zinc-950 px-3 py-2 text-sm outline-none focus:border-emerald-500"
+            className="w-full rounded-xl border border-zinc-700 bg-zinc-950 px-3.5 py-2.5 text-sm outline-none transition focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20"
           />
         </div>
 
-        <div className="space-y-1">
-          <label htmlFor="password" className="text-sm text-zinc-400">
+        <div className="space-y-1.5">
+          <label htmlFor="password" className="text-xs font-semibold text-zinc-400">
             Contraseña
           </label>
           <input
@@ -50,13 +58,13 @@ export default async function LoginPage({
             type="password"
             autoComplete="current-password"
             required
-            className="w-full rounded-md border border-zinc-700 bg-zinc-950 px-3 py-2 text-sm outline-none focus:border-emerald-500"
+            className="w-full rounded-xl border border-zinc-700 bg-zinc-950 px-3.5 py-2.5 text-sm outline-none transition focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20"
           />
         </div>
 
         <button
           type="submit"
-          className="w-full rounded-md bg-emerald-500 px-3 py-2 text-sm font-semibold text-zinc-950 transition hover:bg-emerald-400"
+          className="w-full rounded-xl bg-gradient-to-r from-emerald-400 to-emerald-500 py-2.5 text-sm font-bold text-zinc-950 shadow-lg shadow-emerald-500/25 transition hover:-translate-y-0.5 hover:shadow-emerald-500/40"
         >
           Entrar
         </button>

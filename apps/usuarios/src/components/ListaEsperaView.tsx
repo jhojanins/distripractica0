@@ -92,13 +92,20 @@ export const ListaEsperaView: React.FC<ListaEsperaViewProps> = ({
             {misCola.map((turno) => (
               <div
                 key={turno.id}
-                className="flex items-center justify-between rounded-xl bg-zinc-950/80 p-3 border border-emerald-500/30"
+                className="flex items-center gap-3 rounded-xl bg-zinc-950/80 p-3 border border-emerald-500/30"
               >
-                <div>
+                <div
+                  className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-sm font-extrabold ${
+                    turno.estado === 'notificado'
+                      ? 'bg-emerald-500 text-zinc-950'
+                      : 'bg-zinc-900 text-emerald-400 border border-emerald-500/30'
+                  }`}
+                >
+                  #{turno.posicion}
+                </div>
+                <div className="flex-1">
                   <h4 className="text-sm font-bold text-zinc-100">{turno.maquina_nombre}</h4>
-                  <p className="text-xs text-zinc-400">
-                    Posición en cola: <span className="text-emerald-400 font-bold">#{turno.posicion}</span>
-                  </p>
+                  <p className="text-xs text-zinc-500">Posición en la cola</p>
                 </div>
                 <div className="text-right">
                   {turno.estado === 'notificado' ? (
@@ -200,9 +207,16 @@ export const ListaEsperaView: React.FC<ListaEsperaViewProps> = ({
       {maquinaSeleccionadaModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-zinc-950/80 p-4 backdrop-blur-sm">
           <div className="w-full max-w-sm rounded-2xl border border-zinc-800 bg-zinc-900 p-5 space-y-4 shadow-2xl">
-            <h3 className="text-lg font-bold text-zinc-100">
-              Unirse a Cola: {maquinaSeleccionadaModal.nombre}
-            </h3>
+            <div className="flex items-center gap-3">
+              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-amber-500/10 text-amber-400">
+                <svg className="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.75" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+                </svg>
+              </div>
+              <h3 className="text-lg font-bold text-zinc-100">
+                Unirse a cola: {maquinaSeleccionadaModal.nombre}
+              </h3>
+            </div>
 
             <div className="space-y-2 text-xs text-zinc-300">
               <p>

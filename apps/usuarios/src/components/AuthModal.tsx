@@ -64,7 +64,13 @@ export const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose }) => {
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-zinc-950/80 p-4 backdrop-blur-sm">
-      <div className="relative w-full max-w-sm rounded-2xl border border-zinc-800 bg-zinc-900 p-6 shadow-2xl space-y-4">
+      <div className="relative w-full max-w-sm overflow-hidden rounded-2xl border border-zinc-800 bg-zinc-900 p-6 shadow-2xl space-y-4">
+        <div
+          aria-hidden
+          className="pointer-events-none absolute inset-x-0 -top-20 flex justify-center"
+        >
+          <div className="h-48 w-72 rounded-full bg-emerald-500/15 blur-3xl" />
+        </div>
         <button
           onClick={handleClose}
           className="absolute top-4 right-4 text-zinc-400 hover:text-zinc-100"
@@ -72,8 +78,11 @@ export const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose }) => {
           ✕
         </button>
 
-        <div className="text-center space-y-1">
-          <h3 className="text-xl font-extrabold text-zinc-100">
+        <div className="relative text-center space-y-1">
+          <div className="mx-auto flex h-11 w-11 items-center justify-center rounded-2xl bg-gradient-to-br from-emerald-400 to-emerald-600 text-sm font-extrabold text-zinc-950 shadow-lg shadow-emerald-500/30">
+            TF
+          </div>
+          <h3 className="pt-2 text-xl font-extrabold text-zinc-100">
             {isRegister ? 'Crear Cuenta' : 'Iniciar Sesión'}
           </h3>
           <p className="text-xs text-zinc-400">

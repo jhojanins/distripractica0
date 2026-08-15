@@ -60,14 +60,20 @@ export const EstadoMaquinasView: React.FC<EstadoMaquinasViewProps> = ({
           return (
             <div
               key={maquina.id}
-              className={`relative overflow-hidden rounded-2xl border p-4 transition-all ${
+              className={`group relative overflow-hidden rounded-2xl border p-4 transition-all ${
                 isLibre
-                  ? 'border-emerald-500/40 bg-zinc-900/70 hover:border-emerald-500/80 shadow-lg shadow-emerald-950/20'
+                  ? 'border-emerald-500/40 bg-zinc-900/70 hover:-translate-y-0.5 hover:border-emerald-500/80 shadow-lg shadow-emerald-950/20'
                   : isOcupada
                   ? 'border-amber-500/30 bg-zinc-900/50'
                   : 'border-zinc-800 bg-zinc-900/20 opacity-70'
               }`}
             >
+              {isLibre && (
+                <div
+                  aria-hidden
+                  className="pointer-events-none absolute -right-6 -top-6 h-20 w-20 rounded-full bg-emerald-500/10 blur-2xl transition group-hover:bg-emerald-500/20"
+                />
+              )}
               <div className="flex items-start justify-between">
                 <div>
                   <span className="text-[10px] font-semibold uppercase tracking-wider text-zinc-400">
