@@ -1,11 +1,14 @@
 import React, { useState } from 'react';
-import { Maquina, Reserva } from '../types';
+import { Maquina } from '../types';
 import { QRScannerModal } from './QRScannerModal';
+import { crearReserva } from '../lib/data';
 
 interface ReservaFormViewProps {
   maquinaSeleccionada?: Maquina | null;
   todasLasMaquinas: Maquina[];
-  onConfirmarReserva: (reserva: Reserva) => void;
+  usuarioId: string | null;
+  usuarioNombre: string | null;
+  onRequireLogin: () => void;
   onVolverAEscanear: () => void;
   onQrLeido?: (codigoQr: string) => void;
 }
@@ -13,7 +16,9 @@ interface ReservaFormViewProps {
 export const ReservaFormView: React.FC<ReservaFormViewProps> = ({
   maquinaSeleccionada,
   todasLasMaquinas,
-  onConfirmarReserva,
+  usuarioId,
+  usuarioNombre,
+  onRequireLogin,
   onVolverAEscanear,
   onQrLeido,
 }) => {
@@ -22,16 +27,26 @@ export const ReservaFormView: React.FC<ReservaFormViewProps> = ({
     todasLasMaquinas.find((m) => m.estado === 'libre') ||
     todasLasMaquinas[0];
 
-  const [maquinaId, setMaquinaId] = useState<string>(maquinaPorDefecto.id);
-  const [nombreUsuario, setNombreUsuario] = useState<string>('Juan Pérez');
+  const [maquinaId, setMaquinaId] = useState<string>(maquinaPorDefecto?.id ?? '');
   const [duracionMin, setDuracionMin] = useState<number>(10);
   const [isScannerOpen, setIsScannerOpen] = useState<boolean>(false);
   const [exito, setExito] = useState<boolean>(false);
+  const [enviando, setEnviando] = useState<boolean>(false);
+  const [error, setError] = useState<string | null>(null);
 
   const maquinaActual = todasLasMaquinas.find((m) => m.id === maquinaId) || maquinaPorDefecto;
 
+  const opcionesDuracion = Array.from(
+    new Set([5, 10, 15].filter((m) => m <= maquinaActual.tiempo_max_uso_minutos))
+  );
+  if (opcionesDuracion.length === 0) opcionesDuracion.push(maquinaActual.tiempo_max_uso_minutos);
+  // Si cambiamos de máquina y la duración elegida ya no entra en su tope, se
+  // recalcula al vuelo (sin guardar estado inválido) en vez de reservarlo por más tiempo del permitido.
+  const duracionSeleccionada = opcionesDuracion.includes(duracionMin)
+    ? duracionMin
+    : opcionesDuracion[opcionesDuracion.length - 1];
+
   const handleScanSuccess = (decodedQrCode: string) => {
-    // Buscar la máquina por su qr_code
     const maquinaEncontrada = todasLasMaquinas.find(
       (m) => m.qr_code.toUpperCase() === decodedQrCode.trim().toUpperCase()
     );
@@ -40,31 +55,44 @@ export const ReservaFormView: React.FC<ReservaFormViewProps> = ({
       setMaquinaId(maquinaEncontrada.id);
       if (onQrLeido) onQrLeido(decodedQrCode);
     } else {
-      alert(`Código QR leído: "${decodedQrCode}". (Sin coincidencia exacta, asignando máquina seleccionada).`);
+      alert(`Código QR leído: "${decodedQrCode}". No coincide con ninguna máquina registrada.`);
     }
   };
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!nombreUsuario.trim()) return;
 
-    const ahora = new Date();
-    const fin = new Date(ahora.getTime() + duracionMin * 60000);
+    if (!usuarioId) {
+      onRequireLogin();
+      return;
+    }
 
-    const nuevaReserva: Reserva = {
-      id: 'res-' + Date.now(),
-      usuario_nombre: nombreUsuario,
-      maquina_id: maquinaActual.id,
-      maquina_nombre: maquinaActual.nombre,
-      duracion_minutos: duracionMin,
-      hora_inicio: ahora.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
-      hora_fin: fin.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
-      estado: 'activa',
-    };
+    setError(null);
+    setEnviando(true);
 
-    onConfirmarReserva(nuevaReserva);
+    const { error: insertError } = await crearReserva({
+      usuarioId,
+      maquinaId: maquinaActual.id,
+      duracionMinutos: duracionSeleccionada,
+    });
+
+    setEnviando(false);
+
+    if (insertError) {
+      setError(insertError.message);
+      return;
+    }
+
     setExito(true);
   };
+
+  if (!maquinaActual) {
+    return (
+      <div className="pt-8 text-center text-sm text-zinc-400">
+        No hay máquinas cargadas todavía.
+      </div>
+    );
+  }
 
   return (
     <div className="space-y-4 pb-24 pt-2">
@@ -82,7 +110,6 @@ export const ReservaFormView: React.FC<ReservaFormViewProps> = ({
           <p className="text-xs text-zinc-400">Lectura por Cámara QR</p>
         </div>
 
-        {/* Botón para abrir la cámara */}
         <button
           onClick={() => {
             setIsScannerOpen(true);
@@ -127,33 +154,38 @@ export const ReservaFormView: React.FC<ReservaFormViewProps> = ({
             </div>
           </div>
 
-          {/* Nombre del Usuario */}
+          {/* Quién reserva */}
           <div className="space-y-1.5">
-            <label className="text-xs font-semibold text-zinc-300">Tu Nombre</label>
-            <input
-              type="text"
-              required
-              value={nombreUsuario}
-              onChange={(e) => setNombreUsuario(e.target.value)}
-              placeholder="Ej. Carlos Mendoza"
-              className="w-full rounded-xl border border-zinc-800 bg-zinc-950 px-3.5 py-2.5 text-sm text-zinc-100 placeholder-zinc-500 focus:border-emerald-500 focus:outline-none focus:ring-1 focus:ring-emerald-500"
-            />
+            <label className="text-xs font-semibold text-zinc-300">Reservando como</label>
+            {usuarioNombre ? (
+              <div className="rounded-xl border border-zinc-800 bg-zinc-950 px-3.5 py-2.5 text-sm text-zinc-100">
+                {usuarioNombre}
+              </div>
+            ) : (
+              <button
+                type="button"
+                onClick={onRequireLogin}
+                className="w-full rounded-xl border border-emerald-500/40 bg-emerald-500/10 px-3.5 py-2.5 text-sm font-semibold text-emerald-400 hover:bg-emerald-500/20"
+              >
+                Iniciá sesión para reservar
+              </button>
+            )}
           </div>
 
-          {/* Selección de Tiempo (5 a 15 min) */}
+          {/* Selección de Tiempo */}
           <div className="space-y-2">
             <label className="text-xs font-semibold text-zinc-300 flex justify-between">
               <span>Tiempo de reserva del turno</span>
-              <span className="text-emerald-400 font-bold">{duracionMin} minutos</span>
+              <span className="text-emerald-400 font-bold">{duracionSeleccionada} minutos</span>
             </label>
             <div className="grid grid-cols-3 gap-2">
-              {[5, 10, 15].map((minutos) => (
+              {opcionesDuracion.map((minutos) => (
                 <button
                   type="button"
                   key={minutos}
                   onClick={() => setDuracionMin(minutos)}
                   className={`rounded-xl py-2 text-xs font-bold transition-all ${
-                    duracionMin === minutos
+                    duracionSeleccionada === minutos
                       ? 'bg-emerald-500 text-zinc-950 shadow-md shadow-emerald-500/20'
                       : 'border border-zinc-800 bg-zinc-950 text-zinc-400 hover:border-zinc-700 hover:text-zinc-200'
                   }`}
@@ -162,14 +194,27 @@ export const ReservaFormView: React.FC<ReservaFormViewProps> = ({
                 </button>
               ))}
             </div>
+            <p className="text-[11px] text-zinc-500">
+              Máximo permitido en esta máquina: {maquinaActual.tiempo_max_uso_minutos} min.
+            </p>
           </div>
 
-          {/* Botón Confirmar Reserva */}
+          {error && (
+            <p className="rounded-xl bg-rose-500/10 border border-rose-500/30 px-3 py-2 text-xs text-rose-300">
+              {error}
+            </p>
+          )}
+
           <button
             type="submit"
-            className="w-full rounded-xl bg-gradient-to-r from-emerald-500 to-emerald-400 py-3 text-sm font-extrabold text-zinc-950 shadow-lg shadow-emerald-500/25 transition-transform active:scale-[0.98] hover:brightness-110"
+            disabled={enviando || maquinaActual.estado !== 'libre'}
+            className="w-full rounded-xl bg-gradient-to-r from-emerald-500 to-emerald-400 py-3 text-sm font-extrabold text-zinc-950 shadow-lg shadow-emerald-500/25 transition-transform active:scale-[0.98] hover:brightness-110 disabled:opacity-50 disabled:active:scale-100"
           >
-            Confirmar Reserva ({duracionMin} min)
+            {enviando
+              ? 'Reservando...'
+              : maquinaActual.estado !== 'libre'
+              ? 'Esta máquina ya está ocupada'
+              : `Confirmar Reserva (${duracionSeleccionada} min)`}
           </button>
         </form>
       ) : (
@@ -183,8 +228,7 @@ export const ReservaFormView: React.FC<ReservaFormViewProps> = ({
           <h3 className="text-xl font-extrabold text-emerald-400">¡Reserva Registrada!</h3>
           <p className="text-xs text-zinc-300">
             Has reservado <strong className="text-emerald-300">{maquinaActual.nombre}</strong> por{' '}
-            <strong className="text-emerald-300">{duracionMin} min</strong> a nombre de{' '}
-            <strong>{nombreUsuario}</strong>.
+            <strong className="text-emerald-300">{duracionSeleccionada} min</strong>.
           </p>
           <button
             onClick={() => setExito(false)}

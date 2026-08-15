@@ -7,12 +7,14 @@ interface QRScannerModalProps {
   isOpen: boolean;
   onClose: () => void;
   onScanSuccess: (decodedText: string) => void;
+  qrCodesDePrueba?: string[];
 }
 
 export const QRScannerModal: React.FC<QRScannerModalProps> = ({
   isOpen,
   onClose,
   onScanSuccess,
+  qrCodesDePrueba = [],
 }) => {
   const [errorCamera, setErrorCamera] = useState<string | null>(null);
   const [isScanning, setIsScanning] = useState<boolean>(false);
@@ -125,28 +127,30 @@ export const QRScannerModal: React.FC<QRScannerModalProps> = ({
       </div>
 
       {/* Simulación alternativa si no hay un QR impreso a la mano */}
-      <div className="rounded-2xl border border-zinc-800 bg-zinc-900 p-4 text-center space-y-2">
-        <p className="text-xs text-zinc-400">
-          ¿No tienes un QR físico impreso a la mano para probar?
-        </p>
-        <div className="flex flex-wrap justify-center gap-2">
-          {['MAQ-PRESS-BANCA-1', 'MAQ-CINTA-1', 'MAQ-PRENSA-PIERNAS', 'MAQ-REMO-1'].map((qrTest) => (
-            <button
-              key={qrTest}
-              onClick={() => {
-                if (scannerRef.current && scannerRef.current.isScanning) {
-                  scannerRef.current.stop().catch(() => {});
-                }
-                onScanSuccess(qrTest);
-                onClose();
-              }}
-              className="rounded-lg bg-zinc-800 px-2.5 py-1 text-[11px] font-semibold text-emerald-400 border border-emerald-500/30 hover:bg-emerald-500 hover:text-zinc-950 transition-colors"
-            >
-              Simular lect. &quot;{qrTest}&quot;
-            </button>
-          ))}
+      {qrCodesDePrueba.length > 0 && (
+        <div className="rounded-2xl border border-zinc-800 bg-zinc-900 p-4 text-center space-y-2">
+          <p className="text-xs text-zinc-400">
+            ¿No tienes un QR físico impreso a la mano para probar?
+          </p>
+          <div className="flex flex-wrap justify-center gap-2">
+            {qrCodesDePrueba.map((qrTest) => (
+              <button
+                key={qrTest}
+                onClick={() => {
+                  if (scannerRef.current && scannerRef.current.isScanning) {
+                    scannerRef.current.stop().catch(() => {});
+                  }
+                  onScanSuccess(qrTest);
+                  onClose();
+                }}
+                className="rounded-lg bg-zinc-800 px-2.5 py-1 text-[11px] font-semibold text-emerald-400 border border-emerald-500/30 hover:bg-emerald-500 hover:text-zinc-950 transition-colors"
+              >
+                Simular lect. &quot;{qrTest}&quot;
+              </button>
+            ))}
+          </div>
         </div>
-      </div>
+      )}
     </div>
   );
 };

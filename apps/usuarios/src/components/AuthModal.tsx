@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { supabase } from '@turnofit/shared';
 
 interface AuthModalProps {
   isOpen: boolean;
@@ -10,20 +11,62 @@ export const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose }) => {
   const [email, setEmail] = useState<string>('');
   const [password, setPassword] = useState<string>('');
   const [nombre, setNombre] = useState<string>('');
+  const [cargando, setCargando] = useState<boolean>(false);
+  const [error, setError] = useState<string | null>(null);
+  const [mensaje, setMensaje] = useState<string | null>(null);
 
   if (!isOpen) return null;
 
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    alert(isRegister ? `Usuario ${nombre} registrado exitosamente` : `Sesión iniciada como ${email}`);
+  const handleClose = () => {
+    setError(null);
+    setMensaje(null);
     onClose();
+  };
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setError(null);
+    setMensaje(null);
+    setCargando(true);
+
+    if (isRegister) {
+      const { data, error: signUpError } = await supabase.auth.signUp({
+        email,
+        password,
+        options: { data: { nombre } },
+      });
+
+      if (signUpError) {
+        setError(signUpError.message);
+        setCargando(false);
+        return;
+      }
+
+      // Si el proyecto exige confirmar el email, todavía no hay sesión.
+      if (!data.session) {
+        setMensaje('Te enviamos un correo para confirmar tu cuenta. Confirmalo y volvé a iniciar sesión.');
+        setCargando(false);
+        return;
+      }
+    } else {
+      const { error: signInError } = await supabase.auth.signInWithPassword({ email, password });
+
+      if (signInError) {
+        setError(signInError.message);
+        setCargando(false);
+        return;
+      }
+    }
+
+    setCargando(false);
+    handleClose();
   };
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-zinc-950/80 p-4 backdrop-blur-sm">
       <div className="relative w-full max-w-sm rounded-2xl border border-zinc-800 bg-zinc-900 p-6 shadow-2xl space-y-4">
         <button
-          onClick={onClose}
+          onClick={handleClose}
           className="absolute top-4 right-4 text-zinc-400 hover:text-zinc-100"
         >
           ✕
@@ -35,10 +78,21 @@ export const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose }) => {
           </h3>
           <p className="text-xs text-zinc-400">
             {isRegister
-              ? 'Regístrate para guardar tus estadísticas en TurnoFit'
+              ? 'Regístrate para reservar máquinas y anotarte en la cola'
               : 'Accede con tu correo para gestionar tus reservas'}
           </p>
         </div>
+
+        {error && (
+          <p className="rounded-xl bg-rose-500/10 border border-rose-500/30 px-3 py-2 text-xs text-rose-300">
+            {error}
+          </p>
+        )}
+        {mensaje && (
+          <p className="rounded-xl bg-emerald-500/10 border border-emerald-500/30 px-3 py-2 text-xs text-emerald-300">
+            {mensaje}
+          </p>
+        )}
 
         <form onSubmit={handleSubmit} className="space-y-3">
           {isRegister && (
@@ -72,6 +126,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose }) => {
             <input
               type="password"
               required
+              minLength={6}
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               placeholder="••••••••"
@@ -81,9 +136,10 @@ export const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose }) => {
 
           <button
             type="submit"
-            className="w-full rounded-xl bg-emerald-500 py-2.5 text-xs font-bold text-zinc-950 shadow-md shadow-emerald-500/20 hover:bg-emerald-400 active:scale-95 transition-all mt-2"
+            disabled={cargando}
+            className="w-full rounded-xl bg-emerald-500 py-2.5 text-xs font-bold text-zinc-950 shadow-md shadow-emerald-500/20 hover:bg-emerald-400 active:scale-95 transition-all mt-2 disabled:opacity-60 disabled:active:scale-100"
           >
-            {isRegister ? 'Registrarme' : 'Entrar'}
+            {cargando ? 'Un momento...' : isRegister ? 'Registrarme' : 'Entrar'}
           </button>
         </form>
 

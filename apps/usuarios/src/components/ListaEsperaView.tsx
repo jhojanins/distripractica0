@@ -1,11 +1,20 @@
 import React, { useState } from 'react';
 import { Maquina, TurnoCola } from '../types';
+import { unirseACola } from '../lib/data';
 
 interface ListaEsperaViewProps {
   maquinas: Maquina[];
+  misCola: TurnoCola[];
+  usuarioId: string | null;
+  onRequireLogin: () => void;
 }
 
-export const ListaEsperaView: React.FC<ListaEsperaViewProps> = ({ maquinas }) => {
+export const ListaEsperaView: React.FC<ListaEsperaViewProps> = ({
+  maquinas,
+  misCola,
+  usuarioId,
+  onRequireLogin,
+}) => {
   // 1. Agrupar máquinas por tipo
   const tiposMap: Record<string, Maquina[]> = {};
   maquinas.forEach((m) => {
@@ -24,35 +33,37 @@ export const ListaEsperaView: React.FC<ListaEsperaViewProps> = ({ maquinas }) =>
     return pctB - pctA;
   });
 
-  // Estado local para simulaciones de unirse a cola
-  const [colasActivas, setColasActivas] = useState<TurnoCola[]>([
-    {
-      id: 'cola-1',
-      usuario_nombre: 'Tú (Juan P.)',
-      maquina_id: 'maq-1',
-      maquina_nombre: 'Cinta de correr 1',
-      posicion: 2,
-      estimado_minutos: 6,
-    },
-  ]);
-
   const [maquinaSeleccionadaModal, setMaquinaSeleccionadaModal] = useState<Maquina | null>(null);
-  const [nombreCola, setNombreCola] = useState<string>('Juan Pérez');
+  const [enviando, setEnviando] = useState<boolean>(false);
+  const [error, setError] = useState<string | null>(null);
 
-  const handleUnirseCola = (maquina: Maquina) => {
-    const posicionNueva = (maquina.cola_espera_count || 0) + 1;
-    const estimado = (maquina.tiempo_restante_min || 8) + (posicionNueva - 1) * 10;
+  const abrirModalCola = (maquina: Maquina) => {
+    if (!usuarioId) {
+      onRequireLogin();
+      return;
+    }
+    setError(null);
+    setMaquinaSeleccionadaModal(maquina);
+  };
 
-    const nuevaEntrada: TurnoCola = {
-      id: 'cola-' + Date.now(),
-      usuario_nombre: nombreCola,
-      maquina_id: maquina.id,
-      maquina_nombre: maquina.nombre,
-      posicion: posicionNueva,
-      estimado_minutos: estimado,
-    };
+  const handleUnirseCola = async (maquina: Maquina) => {
+    if (!usuarioId) {
+      onRequireLogin();
+      return;
+    }
 
-    setColasActivas([...colasActivas, nuevaEntrada]);
+    setEnviando(true);
+    setError(null);
+
+    const { error: insertError } = await unirseACola({ usuarioId, maquinaId: maquina.id });
+
+    setEnviando(false);
+
+    if (insertError) {
+      setError(insertError.message);
+      return;
+    }
+
     setMaquinaSeleccionadaModal(null);
   };
 
@@ -67,18 +78,18 @@ export const ListaEsperaView: React.FC<ListaEsperaViewProps> = ({ maquinas }) =>
       </div>
 
       {/* Mis Turnos en Cola Activos */}
-      {colasActivas.length > 0 && (
+      {misCola.length > 0 && (
         <div className="rounded-2xl border border-emerald-500/40 bg-emerald-500/10 p-4 space-y-2">
           <div className="flex items-center justify-between">
             <span className="text-xs font-extrabold uppercase tracking-wider text-emerald-400 flex items-center gap-1.5">
               <span className="h-2 w-2 rounded-full bg-emerald-400 animate-ping"></span>
               Tus Turnos en Cola
             </span>
-            <span className="text-[11px] text-emerald-300 font-medium">{colasActivas.length} activo(s)</span>
+            <span className="text-[11px] text-emerald-300 font-medium">{misCola.length} activo(s)</span>
           </div>
 
           <div className="space-y-2">
-            {colasActivas.map((turno) => (
+            {misCola.map((turno) => (
               <div
                 key={turno.id}
                 className="flex items-center justify-between rounded-xl bg-zinc-950/80 p-3 border border-emerald-500/30"
@@ -90,8 +101,14 @@ export const ListaEsperaView: React.FC<ListaEsperaViewProps> = ({ maquinas }) =>
                   </p>
                 </div>
                 <div className="text-right">
-                  <span className="text-xs font-bold text-amber-400">~{turno.estimado_minutos} min</span>
-                  <p className="text-[10px] text-zinc-500">Espera estimada</p>
+                  {turno.estado === 'notificado' ? (
+                    <span className="text-xs font-extrabold text-emerald-400">¡Te toca!</span>
+                  ) : (
+                    <>
+                      <span className="text-xs font-bold text-amber-400">~{turno.estimado_minutos} min</span>
+                      <p className="text-[10px] text-zinc-500">Espera estimada</p>
+                    </>
+                  )}
                 </div>
               </div>
             ))}
@@ -134,6 +151,7 @@ export const ListaEsperaView: React.FC<ListaEsperaViewProps> = ({ maquinas }) =>
               <div className="space-y-2">
                 {list.map((m) => {
                   const isLibre = m.estado === 'libre';
+                  const yaEnCola = misCola.some((t) => t.maquina_id === m.id);
 
                   return (
                     <div
@@ -148,7 +166,7 @@ export const ListaEsperaView: React.FC<ListaEsperaViewProps> = ({ maquinas }) =>
                           </span>
                         ) : (
                           <span className="text-[11px] text-amber-400">
-                            Libre en ~{m.tiempo_restante_min || 8} min (Cola: {m.cola_espera_count || 0})
+                            Libre en ~{m.tiempo_restante_min ?? '?'} min (Cola: {m.cola_espera_count || 0})
                           </span>
                         )}
                       </div>
@@ -157,9 +175,13 @@ export const ListaEsperaView: React.FC<ListaEsperaViewProps> = ({ maquinas }) =>
                         <span className="rounded-lg bg-emerald-500/10 px-2.5 py-1 font-semibold text-emerald-400 border border-emerald-500/30">
                           Sin cola
                         </span>
+                      ) : yaEnCola ? (
+                        <span className="rounded-lg bg-zinc-800 px-2.5 py-1 font-semibold text-zinc-400 border border-zinc-700">
+                          Ya estás anotado
+                        </span>
                       ) : (
                         <button
-                          onClick={() => setMaquinaSeleccionadaModal(m)}
+                          onClick={() => abrirModalCola(m)}
                           className="rounded-lg bg-amber-500 px-3 py-1.5 font-bold text-zinc-950 transition-transform active:scale-95 hover:bg-amber-400"
                         >
                           Unirme a Cola
@@ -185,26 +207,22 @@ export const ListaEsperaView: React.FC<ListaEsperaViewProps> = ({ maquinas }) =>
             <div className="space-y-2 text-xs text-zinc-300">
               <p>
                 Actualmente ocupada por:{' '}
-                <strong className="text-amber-400">{maquinaSeleccionadaModal.usuario_actual}</strong>
+                <strong className="text-amber-400">{maquinaSeleccionadaModal.usuario_actual || 'otra persona'}</strong>
               </p>
               <p>
                 Tiempo restante estimado:{' '}
-                <strong className="text-amber-400">{maquinaSeleccionadaModal.tiempo_restante_min} min</strong>
+                <strong className="text-amber-400">{maquinaSeleccionadaModal.tiempo_restante_min ?? '?'} min</strong>
               </p>
               <p>
                 Tu posición será: <strong>#{(maquinaSeleccionadaModal.cola_espera_count || 0) + 1}</strong>
               </p>
             </div>
 
-            <div className="space-y-1">
-              <label className="text-xs font-semibold text-zinc-400">Tu nombre</label>
-              <input
-                type="text"
-                value={nombreCola}
-                onChange={(e) => setNombreCola(e.target.value)}
-                className="w-full rounded-xl border border-zinc-800 bg-zinc-950 px-3 py-2 text-sm text-zinc-100 focus:border-emerald-500 focus:outline-none"
-              />
-            </div>
+            {error && (
+              <p className="rounded-xl bg-rose-500/10 border border-rose-500/30 px-3 py-2 text-xs text-rose-300">
+                {error}
+              </p>
+            )}
 
             <div className="flex items-center gap-2 pt-2">
               <button
@@ -215,9 +233,10 @@ export const ListaEsperaView: React.FC<ListaEsperaViewProps> = ({ maquinas }) =>
               </button>
               <button
                 onClick={() => handleUnirseCola(maquinaSeleccionadaModal)}
-                className="w-1/2 rounded-xl bg-amber-500 py-2 text-xs font-extrabold text-zinc-950 hover:bg-amber-400"
+                disabled={enviando}
+                className="w-1/2 rounded-xl bg-amber-500 py-2 text-xs font-extrabold text-zinc-950 hover:bg-amber-400 disabled:opacity-60"
               >
-                Confirmar
+                {enviando ? 'Anotando...' : 'Confirmar'}
               </button>
             </div>
           </div>

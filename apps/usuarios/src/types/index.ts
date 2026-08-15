@@ -28,5 +28,6 @@ export interface TurnoCola {
   maquina_id: string;
   maquina_nombre: string;
   posicion: number;
+  estado: 'esperando' | 'notificado';
   estimado_minutos: number;
 }
