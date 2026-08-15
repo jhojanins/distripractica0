@@ -4,11 +4,13 @@ import { Maquina } from '../types';
 interface EstadoMaquinasViewProps {
   maquinas: Maquina[];
   onSeleccionarMaquina: (maquina: Maquina) => void;
+  nombreUsuarioActual: string;
 }
 
 export const EstadoMaquinasView: React.FC<EstadoMaquinasViewProps> = ({
   maquinas,
   onSeleccionarMaquina,
+  nombreUsuarioActual,
 }) => {
   const [filtroTipo, setFiltroTipo] = useState<string>('todos');
 
@@ -56,18 +58,33 @@ export const EstadoMaquinasView: React.FC<EstadoMaquinasViewProps> = ({
           const isLibre = maquina.estado === 'libre';
           const isOcupada = maquina.estado === 'ocupada';
           const isMantenimiento = maquina.estado === 'fuera_de_servicio';
+          
+          // Verificar si esta máquina fue reservada por el usuario actual
+          const esMiReserva =
+            isOcupada &&
+            maquina.usuario_actual &&
+            maquina.usuario_actual.toLowerCase() === nombreUsuarioActual.toLowerCase();
 
           return (
             <div
               key={maquina.id}
               className={`relative overflow-hidden rounded-2xl border p-4 transition-all ${
-                isLibre
+                esMiReserva
+                  ? 'border-emerald-400 bg-emerald-950/20 ring-2 ring-emerald-500/30 shadow-lg shadow-emerald-500/10'
+                  : isLibre
                   ? 'border-emerald-500/40 bg-zinc-900/70 hover:border-emerald-500/80 shadow-lg shadow-emerald-950/20'
                   : isOcupada
                   ? 'border-amber-500/30 bg-zinc-900/50'
                   : 'border-zinc-800 bg-zinc-900/20 opacity-70'
               }`}
             >
+              {/* Badge indicativo de "Tú la tienes reservada" */}
+              {esMiReserva && (
+                <div className="mb-2 inline-flex items-center gap-1 rounded-md bg-emerald-500 px-2 py-0.5 text-[10px] font-extrabold text-zinc-950 uppercase tracking-wide">
+                  ⭐ Reservada por ti
+                </div>
+              )}
+
               <div className="flex items-start justify-between">
                 <div>
                   <span className="text-[10px] font-semibold uppercase tracking-wider text-zinc-400">
@@ -87,9 +104,19 @@ export const EstadoMaquinasView: React.FC<EstadoMaquinasViewProps> = ({
                   </span>
                 )}
                 {isOcupada && (
-                  <span className="rounded-full bg-amber-500/10 border border-amber-500/30 px-2.5 py-1 text-xs font-semibold text-amber-400 flex items-center gap-1">
-                    <span className="h-1.5 w-1.5 rounded-full bg-amber-400 animate-ping"></span>
-                    Ocupada
+                  <span
+                    className={`rounded-full px-2.5 py-1 text-xs font-semibold flex items-center gap-1 ${
+                      esMiReserva
+                        ? 'bg-emerald-500/20 border border-emerald-400 text-emerald-300'
+                        : 'bg-amber-500/10 border border-amber-500/30 text-amber-400'
+                    }`}
+                  >
+                    <span
+                      className={`h-1.5 w-1.5 rounded-full animate-ping ${
+                        esMiReserva ? 'bg-emerald-400' : 'bg-amber-400'
+                      }`}
+                    ></span>
+                    {esMiReserva ? 'En tu turno' : 'Ocupada'}
                   </span>
                 )}
                 {isMantenimiento && (
@@ -108,7 +135,10 @@ export const EstadoMaquinasView: React.FC<EstadoMaquinasViewProps> = ({
                 ) : isOcupada ? (
                   <div className="space-y-0.5">
                     <div className="text-zinc-300 font-medium">
-                      Uso actual por: <span className="text-emerald-400">{maquina.usuario_actual || 'Usuario'}</span>
+                      Uso actual por:{' '}
+                      <span className={esMiReserva ? 'text-emerald-400 font-bold' : 'text-amber-400'}>
+                        {esMiReserva ? 'Tí (' + maquina.usuario_actual + ')' : maquina.usuario_actual || 'Usuario'}
+                      </span>
                     </div>
                     <div className="text-amber-400 font-medium">
                       Quedan ~{maquina.tiempo_restante_min || 5} min
@@ -127,7 +157,7 @@ export const EstadoMaquinasView: React.FC<EstadoMaquinasViewProps> = ({
                   </button>
                 )}
 
-                {isOcupada && (
+                {isOcupada && !esMiReserva && (
                   <button
                     onClick={() => onSeleccionarMaquina(maquina)}
                     className="rounded-xl border border-amber-500/40 bg-amber-500/10 px-3 py-1.5 text-xs font-bold text-amber-400 transition-colors hover:bg-amber-500/20"

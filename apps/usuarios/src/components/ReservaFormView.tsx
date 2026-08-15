@@ -8,6 +8,7 @@ interface ReservaFormViewProps {
   onConfirmarReserva: (reserva: Reserva) => void;
   onVolverAEscanear: () => void;
   onQrLeido?: (codigoQr: string) => void;
+  nombreUsuarioDefault: string;
 }
 
 export const ReservaFormView: React.FC<ReservaFormViewProps> = ({
@@ -16,6 +17,7 @@ export const ReservaFormView: React.FC<ReservaFormViewProps> = ({
   onConfirmarReserva,
   onVolverAEscanear,
   onQrLeido,
+  nombreUsuarioDefault,
 }) => {
   const maquinaPorDefecto =
     maquinaSeleccionada ||
@@ -23,7 +25,7 @@ export const ReservaFormView: React.FC<ReservaFormViewProps> = ({
     todasLasMaquinas[0];
 
   const [maquinaId, setMaquinaId] = useState<string>(maquinaPorDefecto.id);
-  const [nombreUsuario, setNombreUsuario] = useState<string>('Juan Pérez');
+  const [nombreUsuario, setNombreUsuario] = useState<string>(nombreUsuarioDefault);
   const [duracionMin, setDuracionMin] = useState<number>(10);
   const [isScannerOpen, setIsScannerOpen] = useState<boolean>(false);
   const [exito, setExito] = useState<boolean>(false);
@@ -31,7 +33,6 @@ export const ReservaFormView: React.FC<ReservaFormViewProps> = ({
   const maquinaActual = todasLasMaquinas.find((m) => m.id === maquinaId) || maquinaPorDefecto;
 
   const handleScanSuccess = (decodedQrCode: string) => {
-    // Buscar la máquina por su qr_code
     const maquinaEncontrada = todasLasMaquinas.find(
       (m) => m.qr_code.toUpperCase() === decodedQrCode.trim().toUpperCase()
     );
@@ -129,7 +130,10 @@ export const ReservaFormView: React.FC<ReservaFormViewProps> = ({
 
           {/* Nombre del Usuario */}
           <div className="space-y-1.5">
-            <label className="text-xs font-semibold text-zinc-300">Tu Nombre</label>
+            <label className="text-xs font-semibold text-zinc-300 flex justify-between">
+              <span>Tu Nombre de Usuario</span>
+              <span className="text-[11px] text-emerald-400">Guardado en tu perfil</span>
+            </label>
             <input
               type="text"
               required
