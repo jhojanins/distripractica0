@@ -38,7 +38,7 @@ export default async function EditarMaquinaPage({
           </svg>
           Máquinas
         </Link>
-        <h1 className="mt-2 text-2xl font-extrabold tracking-tight">Editar máquina</h1>
+        <h1 className="mt-2 text-3xl font-black uppercase tracking-tight">Editar máquina</h1>
       </div>
 
       {error && (

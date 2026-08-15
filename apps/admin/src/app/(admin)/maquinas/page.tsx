@@ -33,7 +33,7 @@ export default async function MaquinasPage() {
     <div className="space-y-6">
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-extrabold tracking-tight">Máquinas</h1>
+          <h1 className="text-3xl font-black uppercase tracking-tight">Máquinas</h1>
           <p className="mt-1 text-sm text-zinc-400">Alta, edición y baja de máquinas del gimnasio.</p>
         </div>
         <Link

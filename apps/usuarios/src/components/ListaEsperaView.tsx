@@ -71,7 +71,7 @@ export const ListaEsperaView: React.FC<ListaEsperaViewProps> = ({
     <div className="space-y-4 pb-24 pt-2">
       {/* Cabecera */}
       <div>
-        <h2 className="text-xl font-extrabold text-zinc-100">Lista de Espera y Disponibilidad</h2>
+        <h2 className="text-2xl font-black uppercase tracking-tight text-zinc-100">Lista de Espera</h2>
         <p className="text-xs text-zinc-400">
           Priorizando áreas con 100% de máquinas ocupadas
         </p>

@@ -99,15 +99,23 @@ const APPS = [
 
 export default function Home() {
   return (
-    <main className="min-h-screen overflow-x-clip bg-zinc-950 text-zinc-100">
+    <main className="relative min-h-screen overflow-x-clip bg-zinc-950 text-zinc-100">
+      {/* Textura de puntos, de fondo en toda la página */}
+      <div
+        aria-hidden
+        className="pointer-events-none fixed inset-0 -z-20 bg-[radial-gradient(circle,#3f3f46_1px,transparent_1px)] bg-[length:28px_28px] opacity-30"
+      />
+
       {/* Nav */}
-      <header className="sticky top-0 z-40 border-b border-zinc-900/80 bg-zinc-950/70 backdrop-blur-lg">
+      <header className="sticky top-0 z-40 border-b border-zinc-800 bg-zinc-950">
         <div className="mx-auto flex max-w-6xl items-center justify-between px-6 py-4">
           <div className="flex items-center gap-2.5">
             <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-emerald-400 to-emerald-600 text-sm font-extrabold text-zinc-950 shadow-lg shadow-emerald-500/30">
               TF
             </div>
-            <span className="text-base font-bold tracking-tight">TurnoFit</span>
+            <span className="text-lg font-extrabold tracking-tight">
+              Turno<span className="text-emerald-400">Fit</span>
+            </span>
           </div>
           <a
             href={USUARIOS_URL}
@@ -126,22 +134,19 @@ export default function Home() {
         >
           <div className="h-[36rem] w-[64rem] rounded-full bg-emerald-500/20 blur-[120px]" />
         </div>
-        <div
-          aria-hidden
-          className="pointer-events-none absolute inset-0 -z-10 bg-[linear-gradient(to_right,#27272a_1px,transparent_1px),linear-gradient(to_bottom,#27272a_1px,transparent_1px)] bg-[size:64px_64px] [mask-image:radial-gradient(ellipse_60%_50%_at_50%_0%,#000_60%,transparent_100%)] opacity-40"
-        />
-
         <div className="mx-auto max-w-3xl px-6 pb-20 pt-16 text-center sm:pb-28 sm:pt-24">
-          <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-3.5 py-1.5 text-xs font-semibold text-emerald-400">
-            <span className="h-1.5 w-1.5 rounded-full bg-emerald-400 animate-pulse" />
+          <span className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-emerald-400">
+            <span className="h-4 w-0.5 bg-emerald-400" />
             Sistema de reservas para gimnasios
           </span>
 
-          <h1 className="mt-6 text-5xl font-extrabold leading-[1.05] tracking-tight sm:text-6xl">
-            Reservá tu máquina,
+          <h1 className="mt-6 text-6xl font-black uppercase leading-[0.95] tracking-tight sm:text-7xl">
+            Reservá tu
+            <br />
+            máquina,
             <br />
             <span className="bg-gradient-to-r from-emerald-300 via-emerald-400 to-emerald-500 bg-clip-text text-transparent">
-              sin filas ni esperas
+              sin filas
             </span>
           </h1>
 
@@ -184,7 +189,7 @@ export default function Home() {
       {/* El problema */}
       <section className="border-y border-zinc-900 bg-zinc-900/20">
         <div className="mx-auto max-w-3xl px-6 py-16 text-center sm:py-20">
-          <h2 className="text-2xl font-extrabold tracking-tight text-zinc-100 sm:text-3xl">
+          <h2 className="text-3xl font-black uppercase tracking-tight text-zinc-100 sm:text-4xl">
             Las máquinas siempre están ocupadas,
             <br className="hidden sm:block" /> pero nadie sabe por cuánto
           </h2>
@@ -201,8 +206,11 @@ export default function Home() {
       {/* Cómo funciona */}
       <section id="como-funciona" className="mx-auto max-w-6xl px-6 py-20 sm:py-28">
         <div className="text-center">
-          <span className="text-xs font-bold uppercase tracking-widest text-emerald-400">Cómo funciona</span>
-          <h2 className="mt-3 text-3xl font-extrabold tracking-tight sm:text-4xl">Cuatro pasos y listo</h2>
+          <span className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-emerald-400">
+            <span className="h-4 w-0.5 bg-emerald-400" />
+            Cómo funciona
+          </span>
+          <h2 className="mt-3 text-4xl font-black uppercase tracking-tight sm:text-5xl">Cuatro pasos y listo</h2>
           <p className="mt-2 text-sm text-zinc-400">Desde que entrás al gimnasio hasta que empezás tu serie.</p>
         </div>
 
@@ -237,8 +245,11 @@ export default function Home() {
       <section className="border-t border-zinc-900 bg-zinc-900/20">
         <div className="mx-auto max-w-6xl px-6 py-20 sm:py-28">
           <div className="text-center">
-            <span className="text-xs font-bold uppercase tracking-widest text-emerald-400">La plataforma</span>
-            <h2 className="mt-3 text-3xl font-extrabold tracking-tight sm:text-4xl">Un sistema, tres partes</h2>
+            <span className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-emerald-400">
+              <span className="h-4 w-0.5 bg-emerald-400" />
+              La plataforma
+            </span>
+            <h2 className="mt-3 text-4xl font-black uppercase tracking-tight sm:text-5xl">Un sistema, tres partes</h2>
             <p className="mt-2 text-sm text-zinc-400">Todo conectado en tiempo real: lo que reservás vos, lo ven las pantallas y lo administra el staff.</p>
           </div>
 
@@ -277,7 +288,7 @@ export default function Home() {
           <div className="h-96 w-[48rem] rounded-full bg-emerald-500/15 blur-[100px]" />
         </div>
         <div className="mx-auto max-w-3xl px-6 py-20 text-center sm:py-28">
-          <h2 className="text-3xl font-extrabold tracking-tight sm:text-4xl">Empezá a entrenar sin perder tiempo</h2>
+          <h2 className="text-4xl font-black uppercase tracking-tight sm:text-5xl">Empezá a entrenar sin perder tiempo</h2>
           <p className="mx-auto mt-3 max-w-md text-sm text-zinc-400 sm:text-base">
             Escaneá el QR de cualquier máquina del gimnasio y probá TurnoFit ahora mismo.
           </p>

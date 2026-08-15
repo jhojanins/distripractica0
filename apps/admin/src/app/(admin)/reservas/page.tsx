@@ -33,7 +33,7 @@ export default async function ReservasPage() {
     <div className="space-y-10">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-extrabold tracking-tight">Reservas y cola</h1>
+          <h1 className="text-3xl font-black uppercase tracking-tight">Reservas y cola</h1>
           <p className="mt-1 text-sm text-zinc-400">
             Reservas activas y lista de espera en tiempo real por máquina.
           </p>

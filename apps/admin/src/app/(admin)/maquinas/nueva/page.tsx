@@ -20,7 +20,7 @@ export default async function NuevaMaquinaPage({
           </svg>
           Máquinas
         </Link>
-        <h1 className="mt-2 text-2xl font-extrabold tracking-tight">Nueva máquina</h1>
+        <h1 className="mt-2 text-3xl font-black uppercase tracking-tight">Nueva máquina</h1>
       </div>
 
       {error && (

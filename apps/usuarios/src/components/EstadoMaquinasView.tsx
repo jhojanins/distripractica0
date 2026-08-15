@@ -24,7 +24,7 @@ export const EstadoMaquinasView: React.FC<EstadoMaquinasViewProps> = ({
       {/* Cabecera de la sección */}
       <div className="flex items-center justify-between">
         <div>
-          <h2 className="text-xl font-extrabold text-zinc-100">Estado de Máquinas</h2>
+          <h2 className="text-2xl font-black uppercase tracking-tight text-zinc-100">Estado de Máquinas</h2>
           <p className="text-xs text-zinc-400">Vista en tiempo real del gimnasio</p>
         </div>
         <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-2.5 py-1 text-xs font-medium text-emerald-400">

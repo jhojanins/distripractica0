@@ -106,7 +106,7 @@ export const ReservaFormView: React.FC<ReservaFormViewProps> = ({
       {/* Cabecera y botón de re-escanear con cámara */}
       <div className="flex items-center justify-between border-b border-zinc-800 pb-3">
         <div>
-          <h2 className="text-xl font-extrabold text-zinc-100">Reservar Máquina</h2>
+          <h2 className="text-2xl font-black uppercase tracking-tight text-zinc-100">Reservar Máquina</h2>
           <p className="text-xs text-zinc-400">Lectura por Cámara QR</p>
         </div>
 

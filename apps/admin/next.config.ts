@@ -6,6 +6,7 @@ import type { NextConfig } from "next";
 // llega de forma confiable a los workers que sirven los requests.
 const nextConfig: NextConfig = {
   transpilePackages: ["@turnofit/shared"],
+  devIndicators: false,
 };
 
 export default nextConfig;
