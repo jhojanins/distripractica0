@@ -1,12 +1,16 @@
 export type RolUsuario = "admin" | "usuario";
 
-export interface Usuario {
+// `type` en vez de `interface`: postgrest-js exige que Row/Insert/Update
+// satisfagan `Record<string, unknown>`, y una `interface` no lo cumple
+// estructuralmente para TypeScript (aunque tenga los mismos campos) -
+// con `interface` todas las consultas tipadas colapsan a `never`.
+export type Usuario = {
   id: string;
   nombre: string;
   email: string;
   rol: RolUsuario;
   created_at: string;
-}
+};
 
 // id: sin default en la BD (FK 1:1 a auth.users.id) -> permanece obligatorio.
 // rol: `default 'usuario'` en la BD -> opcional.

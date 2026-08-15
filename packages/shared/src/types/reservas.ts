@@ -1,6 +1,6 @@
 export type EstadoReserva = "activa" | "completada" | "cancelada";
 
-export interface Reserva {
+export type Reserva = {
   id: string;
   usuario_id: string;
   maquina_id: string;
@@ -8,7 +8,7 @@ export interface Reserva {
   hora_fin: string;
   estado: EstadoReserva;
   created_at: string;
-}
+};
 
 export type ReservaInsert = Omit<
   Reserva,

@@ -9,6 +9,7 @@
     "lint": "eslint"
   },
   "dependencies": {
+    "@supabase/ssr": "^0.12.4",
     "@turnofit/shared": "*",
     "next": "16.3.0",
     "qrcode": "^1.5.4",

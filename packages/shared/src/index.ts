@@ -19,5 +19,7 @@ export type {
   ColaEspera,
   ColaEsperaInsert,
   ColaEsperaUpdate,
+  EstadoColaEspera,
 } from "./types/colaEspera";
 export type { VistaPantallas } from "./types/vistaPantallas";
+export type { PantallasEstado } from "./types/pantallasEstado";

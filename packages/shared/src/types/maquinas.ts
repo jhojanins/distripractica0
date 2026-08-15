@@ -1,6 +1,6 @@
 export type EstadoMaquina = "libre" | "ocupada" | "fuera_de_servicio";
 
-export interface Maquina {
+export type Maquina = {
   id: string;
   nombre: string;
   tipo: string;
@@ -8,7 +8,7 @@ export interface Maquina {
   tiempo_max_uso_minutos: number;
   estado: EstadoMaquina;
   created_at: string;
-}
+};
 
 // id: `default gen_random_uuid()` -> opcional.
 // tiempo_max_uso_minutos: `default 10` -> opcional.
